@@ -14,7 +14,7 @@
     "lint:eslint": "eslint packages/cli/src",
     "typecheck": "tsc --noEmit && pnpm --filter lintrules typecheck",
     "test": "vitest run",
-    "test:e2e": "RUN_E2E=1 vitest run e2e"
+    "test:e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
     "@trpc/server": "^11.24.0",
