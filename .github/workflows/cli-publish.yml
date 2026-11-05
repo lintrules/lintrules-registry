@@ -1,0 +1,46 @@
+name: Publish lintrules CLI
+
+on:
+  push:
+    branches: [main]
+    paths: ["packages/cli/**", ".github/workflows/cli-publish.yml"]
+  workflow_dispatch: {}
+
+concurrency:
+  group: cli-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    # Stays off until the repo lives under the lintrules org and NPM_TOKEN is set.
+    if: github.ref == 'refs/heads/main' && vars.CLI_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Skip when this version is already on npm
+        id: version
+        run: |
+          local=$(node -p 'require("./packages/cli/package.json").version')
+          published=$(npm view lintrules version 2>/dev/null || echo 0.0.0)
+          echo "skip=$([ "$local" = "$published" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Build and test
+        if: steps.version.outputs.skip != 'true'
+        run: pnpm --filter lintrules build && pnpm --filter lintrules test
+      - name: Pack and check the tarball
+        if: steps.version.outputs.skip != 'true'
+        id: pack
+        run: |
+          mkdir -p /tmp/pack && (cd packages/cli && npm pack --pack-destination /tmp/pack)
+          tarball=$(ls /tmp/pack/*.tgz)
+          node scripts/check-publish-tree.mjs "$tarball"
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+      - name: Publish the checked tarball
+        if: steps.version.outputs.skip != 'true'
+        run: npm publish "${{ steps.pack.outputs.tarball }}" --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

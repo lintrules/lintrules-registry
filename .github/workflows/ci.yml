@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [lint, typecheck, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Build the CLI
+        run: pnpm --filter lintrules build
+      - run: pnpm ${{ matrix.task }}
+        if: matrix.task != 'test'
+      - name: Unit and contract tests
+        if: matrix.task == 'test'
+        run: pnpm test && pnpm --filter lintrules test
+      - name: CLI contract is up to date
+        if: matrix.task == 'typecheck'
+        run: |
+          pnpm contract:generate
+          git diff --exit-code -- packages/cli/contract packages/cli/src/_generated
+
+  cli-version-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require a version bump when the CLI changes
+        run: |
+          base=${{ github.event.pull_request.base.sha }}
+          if git diff --quiet "$base" HEAD -- packages/cli; then exit 0; fi
+          node scripts/check-version-bump.mjs \
+            "$(node -p 'require("./packages/cli/package.json").version')" \
+            "$(git show "$base:packages/cli/package.json" 2>/dev/null | node -p 'JSON.parse(require("fs").readFileSync(0)).version' || echo 0.0.0)"

@@ -1,0 +1,20 @@
+name: Set up both repos
+description: Checks out the public lintrules repo beside this one (the CLI links its validator and the repo its plugin), installs and builds.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    # Until eslint-plugin-lintrules and lintrules-validator are on npm, this repo links them from a
+    # checkout of the public repo at ../lintrules.
+    - name: Check out the public lintrules repo
+      shell: bash
+      run: |
+        git clone --depth 1 "https://github.com/${PUBLIC_REPO:-lintrules/lintrules}.git" ../lintrules
+        cd ../lintrules && pnpm install --frozen-lockfile && pnpm build
+    - name: Install
+      shell: bash
+      run: pnpm install --frozen-lockfile

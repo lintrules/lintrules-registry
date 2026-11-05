@@ -1,0 +1,25 @@
+{
+  "id": "prefer-stub-env",
+  "version": "1.1.0",
+  "summary": "Change env vars in tests only with vi.stubEnv, which vitest undoes after the test.",
+  "guards": "Agents writing or deleting process.env in a test, leaking the change into every test that runs after it.",
+  "languages": [
+    "TypeScript",
+    "Tsx",
+    "JavaScript",
+    "Jsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "fixKind": "fix",
+  "message": "Don't write process.env in a test: it leaks into later tests, and `= undefined` stores the string \"undefined\". Use vi.stubEnv; vi.unstubAllEnvs restores it.",
+  "license": "MIT",
+  "tags": [
+    "testing"
+  ],
+  "libraries": [
+    "vitest"
+  ]
+}
