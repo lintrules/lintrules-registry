@@ -4,7 +4,8 @@ import { cliErr, type CliError } from "../../core/errors/cli-error.js";
 import { err, ok, type Result } from "../../core/errors/result.js";
 import { field } from "../../core/json/json-field.js";
 import { cliVersion } from "../../core/system/cli-version.js";
-import { httpJson, networkRemedy } from "../../core/system/http.js";
+import { httpJson } from "../../core/system/http.js";
+import { networkRemedy } from "../../core/system/network-remedy.js";
 import { fromWire } from "./from-wire.js";
 import { registryUrl } from "./registry-url.js";
 

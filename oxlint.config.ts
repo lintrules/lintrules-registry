@@ -99,6 +99,7 @@ export default defineConfig({
         "lintrules/no-try": "off",
         "lintrules/no-raw-process": "off",
         "lintrules/no-raw-json-parse": "off",
+        "lintrules/no-raw-ansi": "off",
         "no-restricted-imports": "off",
         "no-restricted-globals": "off",
         "lintrules/prefer-stub-env": "error",
