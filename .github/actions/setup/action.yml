@@ -1,12 +1,25 @@
 name: Set up both repos
 description: Checks out the lintrules repo beside this one (the CLI links its validator and the repo its plugin), installs and builds.
 inputs:
-  lintrules-repo-token:
-    description: A token that can read lintrules/lintrules
+  doppler-identity:
+    description: The Doppler service account identity CI authenticates as (OIDC; the job needs id-token write)
     required: true
+outputs:
+  npm-token:
+    description: The npm token from Doppler, for the publish workflow
+    value: ${{ steps.doppler.outputs.NPM_TOKEN }}
 runs:
   using: composite
   steps:
+    # Every CI secret lives in Doppler (project lintrules-ci, config github); nothing is stored in GitHub.
+    - name: Fetch secrets from Doppler (OIDC)
+      id: doppler
+      uses: dopplerhq/secrets-fetch-action@v2.0.0
+      with:
+        auth-method: oidc
+        doppler-identity-id: ${{ inputs.doppler-identity }}
+        doppler-project: lintrules-ci
+        doppler-config: github
     - uses: pnpm/action-setup@v4
     - uses: actions/setup-node@v4
       with:
@@ -21,7 +34,7 @@ runs:
         git clone --depth 1 "https://x-access-token:${LINTRULES_REPO_TOKEN}@github.com/lintrules/lintrules.git" ../lintrules
         cd ../lintrules && pnpm install --frozen-lockfile && pnpm build
       env:
-        LINTRULES_REPO_TOKEN: ${{ inputs.lintrules-repo-token }}
+        LINTRULES_REPO_TOKEN: ${{ steps.doppler.outputs.LINTRULES_REPO_TOKEN }}
     - name: Install
       shell: bash
       run: pnpm install --frozen-lockfile

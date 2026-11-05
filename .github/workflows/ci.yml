@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # Lets the job sign in to Doppler with GitHub's OIDC token.
+  id-token: write
 
 jobs:
   check:
@@ -18,8 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+        id: setup
         with:
-          lintrules-repo-token: ${{ secrets.LINTRULES_REPO_TOKEN }}
+          doppler-identity: ${{ secrets.DOPPLER_IDENTITY }}
       - name: Build the CLI
         run: pnpm --filter lintrules build
       - run: pnpm ${{ matrix.task }}

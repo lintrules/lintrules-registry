@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  # Lets the job sign in to Doppler with GitHub's OIDC token.
+  id-token: write
 
 jobs:
   e2e:
@@ -25,8 +27,9 @@ jobs:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+        id: setup
         with:
-          lintrules-repo-token: ${{ secrets.LINTRULES_REPO_TOKEN }}
+          doppler-identity: ${{ secrets.DOPPLER_IDENTITY }}
       - name: Build the registry and the CLI
         run: pnpm build && pnpm --filter lintrules build
       - name: Run every e2e test against a local registry
