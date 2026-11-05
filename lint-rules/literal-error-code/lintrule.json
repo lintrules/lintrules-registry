@@ -1,0 +1,19 @@
+{
+  "id": "literal-error-code",
+  "version": "1.0.0",
+  "summary": "A CliError code is a literal.",
+  "guards": "Agents building error codes from runtime data, which leaks values into telemetry and breaks grouping.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "message": "Write the error code as a string literal such as \"lock.read_failed\".",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ]
+}

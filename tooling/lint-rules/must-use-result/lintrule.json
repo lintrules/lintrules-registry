@@ -1,0 +1,21 @@
+{
+  "id": "must-use-result",
+  "version": "1.0.0",
+  "summary": "A Result is returned, assigned, or checked.",
+  "guards": "Agents calling a function that returns a Result and dropping the error on the floor.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint"
+  ],
+  "message": "This Result is unused. Return it, assign it, or check it: if (!r.ok) return r;",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ],
+  "helpers": [
+    "typeOf"
+  ]
+}

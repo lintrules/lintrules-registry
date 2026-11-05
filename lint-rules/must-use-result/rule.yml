@@ -1,0 +1,10 @@
+rule:
+  kind: expression_statement
+  has:
+    any:
+      - kind: call_expression
+        pattern: $CALL
+      - kind: await_expression
+        has:
+          kind: call_expression
+          pattern: $CALL

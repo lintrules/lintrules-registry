@@ -1,0 +1,19 @@
+{
+  "id": "no-raw-process",
+  "version": "1.0.0",
+  "summary": "Reach the process only through its boundary wrapper.",
+  "guards": "Agents writing to stdout, reading env or exiting directly, bypassing the CLI's output levels and error handling.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "message": "Use the wrapper: out for stdout/stderr, prompt for stdin, env() for process.env, run for exit codes, and cac for argv.",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "no-throw",
+  "version": "1.0.0",
+  "summary": "No throw: return the error as a value.",
+  "guards": "Agents throwing mid-logic, which loses the error's type and skips the caller's handling.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "message": "Don't throw. Return err(cliErr(...)) and let the caller decide.",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ]
+}

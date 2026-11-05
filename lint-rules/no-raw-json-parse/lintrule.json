@@ -1,0 +1,19 @@
+{
+  "id": "no-raw-json-parse",
+  "version": "1.0.0",
+  "summary": "Parse JSON only through parseJson.",
+  "guards": "Agents calling JSON.parse on untrusted text, which throws on bad input.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "message": "Use parseJson, which returns a Result, then check the shape with zod.",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ]
+}

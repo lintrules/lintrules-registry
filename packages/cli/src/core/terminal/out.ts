@@ -1,10 +1,16 @@
-import { isCliError, whyOf, type CliError } from "../errors/cli-error.js";
+import { errnoOf, isCliError, whyOf, type CliError } from "../errors/cli-error.js";
 import { env } from "../system/env.js";
 
 type Stream = NodeJS.WriteStream;
 type Opts = { readonly indent?: number };
 
 const isTty = (): boolean => process.stdout.isTTY === true;
+
+// A reader that stops early (`lintrules list | head -1`) closes the pipe; that is not a failure.
+for (const stream of [process.stdout, process.stderr])
+  stream.on("error", (e) => {
+    if (errnoOf(e) === "EPIPE") stream.destroy();
+  });
 
 const colorOn = (stream: Stream): boolean => {
   const e = env();

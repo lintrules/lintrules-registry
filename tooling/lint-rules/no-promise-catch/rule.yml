@@ -1,0 +1,3 @@
+rule:
+  kind: call_expression
+  pattern: $P.catch($$$ARGS)

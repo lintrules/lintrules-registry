@@ -1,0 +1,80 @@
+{
+  "lockfileVersion": 1,
+  "rules": {
+    "literal-error-code": {
+      "source": "./tooling/lint-rules/literal-error-code",
+      "version": "1.0.0",
+      "hash": "sha256-89777ac16d1f5b89288488cb29ac30038cb0d30fdd820ba72869a5545205dc98"
+    },
+    "max-comment-lines": {
+      "source": "lintrules/max-comment-lines",
+      "version": "1.0.0",
+      "hash": "sha256-c850f6c12214b0ad383fe8bbe6b9072dccbd197f0f590c2bb9697ff2f8be9078"
+    },
+    "must-use-result": {
+      "source": "./tooling/lint-rules/must-use-result",
+      "version": "1.0.0",
+      "hash": "sha256-db130df8ca99460f6e01d55b748db0a9bba3dfff13568bbb4df7744be99d1c02"
+    },
+    "no-call-order-assertion": {
+      "source": "lintrules/no-call-order-assertion",
+      "version": "1.0.0",
+      "hash": "sha256-78098d8d290dbde57ca932590777479d1bb2e5f9a220bfd2aa83e3530b60fbd6"
+    },
+    "no-em-dash": {
+      "source": "lintrules/no-em-dash",
+      "version": "1.1.0",
+      "hash": "sha256-96b9825c4d772f219ee610b903158091923d9daac805981123a499f95c80664d"
+    },
+    "no-let": {
+      "source": "./tooling/lint-rules/no-let",
+      "version": "1.0.0",
+      "hash": "sha256-9aa4176c2b60d9f50ab7a1357e901c5631357efa50a237afd5fd27994338bbe8"
+    },
+    "no-promise-catch": {
+      "source": "./tooling/lint-rules/no-promise-catch",
+      "version": "1.0.0",
+      "hash": "sha256-d5a323f7103bb9099e488a6705cbff5b60506c282aa5158a3cb908078f0dc07b"
+    },
+    "no-raw-ansi": {
+      "source": "./tooling/lint-rules/no-raw-ansi",
+      "version": "1.0.0",
+      "hash": "sha256-26be3cb4ef7c070335269b5bcedcd01cfdae4a4a71d1ead0a9bcf7136d38eab5"
+    },
+    "no-raw-json-parse": {
+      "source": "./tooling/lint-rules/no-raw-json-parse",
+      "version": "1.0.0",
+      "hash": "sha256-056e471a5ecda8062dec22d57cd5fdb95227e1fa5bffeeab57de507050d4591b"
+    },
+    "no-raw-process": {
+      "source": "./tooling/lint-rules/no-raw-process",
+      "version": "1.0.0",
+      "hash": "sha256-24270eb437fb1968a4c2d86d7e95dbdd1ae35296f4c89353ed4b3e5458c87960"
+    },
+    "no-throw": {
+      "source": "./tooling/lint-rules/no-throw",
+      "version": "1.0.0",
+      "hash": "sha256-57c44fdf2168310f65649de9b8ca901538c4edf15445fa30a7512793b92dfc9f"
+    },
+    "no-try": {
+      "source": "./tooling/lint-rules/no-try",
+      "version": "1.0.0",
+      "hash": "sha256-50e5a96211c75e5d995bc95cd18b794da823e21b0fc0415abb97a61797faaf1f"
+    },
+    "no-unchecked-cast": {
+      "source": "lintrules/no-unchecked-cast",
+      "version": "1.0.1",
+      "hash": "sha256-37eb57011dbd8d914b23ab0351d210555b6e5c0f6bcbdcc665b9afb28ac7a39b"
+    },
+    "no-unexplained-as-never": {
+      "source": "lintrules/no-unexplained-as-never",
+      "version": "1.0.0",
+      "hash": "sha256-8b121405c52cecd1ec89eafd84375391ab48f1072ea69c74cd7b7281dd3026ca"
+    },
+    "prefer-stub-env": {
+      "source": "lintrules/prefer-stub-env",
+      "version": "1.1.0",
+      "hash": "sha256-8396b15cc320d9f090ab98c81a4d8978fbf24b9a2ebb2ef47f685ffde452d37c"
+    }
+  }
+}

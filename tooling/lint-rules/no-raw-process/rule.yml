@@ -1,0 +1,10 @@
+rule:
+  kind: member_expression
+  any:
+    - pattern: process.stdout
+    - pattern: process.stderr
+    - pattern: process.stdin
+    - pattern: process.exit
+    - pattern: process.exitCode
+    - pattern: process.env
+    - pattern: process.argv

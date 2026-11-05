@@ -1,0 +1,3 @@
+rule:
+  kind: lexical_declaration
+  regex: ^let\b

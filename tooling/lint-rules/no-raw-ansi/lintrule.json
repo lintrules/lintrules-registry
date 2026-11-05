@@ -1,0 +1,19 @@
+{
+  "id": "no-raw-ansi",
+  "version": "1.0.0",
+  "summary": "Only out writes terminal escape codes.",
+  "guards": "Agents hand-writing ANSI colours, which break in pipes, agents and NO_COLOR terminals.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "message": "Don't write ANSI escape codes. Use out, which decides colour per stream.",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ]
+}

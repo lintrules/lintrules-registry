@@ -1,0 +1,13 @@
+rule:
+  kind: pair
+  has:
+    field: key
+    regex: ^code$
+  not:
+    has:
+      field: value
+      kind: string
+  inside:
+    kind: call_expression
+    pattern: cliErr($$$ARGS)
+    stopBy: end

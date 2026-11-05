@@ -1,0 +1,2 @@
+rule:
+  kind: try_statement

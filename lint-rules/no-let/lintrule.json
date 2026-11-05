@@ -1,0 +1,19 @@
+{
+  "id": "no-let",
+  "version": "1.0.0",
+  "summary": "No let: build values with const and subfunctions.",
+  "guards": "Agents reaching for a mutable accumulator instead of a function that returns the value.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "message": "Don't use let. Return the value from a subfunction, or build it with map/reduce.",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ]
+}

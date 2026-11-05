@@ -1,0 +1,3 @@
+rule:
+  kind: call_expression
+  pattern: JSON.parse($$$ARGS)

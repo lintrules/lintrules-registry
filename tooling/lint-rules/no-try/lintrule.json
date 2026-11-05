@@ -1,0 +1,19 @@
+{
+  "id": "no-try",
+  "version": "1.0.0",
+  "summary": "No try: wrap the raw API once in its boundary file.",
+  "guards": "Agents scattering try/catch, which hides which call can fail and swallows errors.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "message": "Don't use try. Call the boundary wrapper (files, httpJson, parseJson, settle), which returns a Result.",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ]
+}

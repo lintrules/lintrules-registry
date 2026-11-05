@@ -1,0 +1,6 @@
+rule:
+  any:
+    - kind: string
+      regex: '\\(x1b|u001b|033)\['
+    - kind: template_string
+      regex: '\\(x1b|u001b|033)\['

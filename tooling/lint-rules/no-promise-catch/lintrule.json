@@ -1,0 +1,19 @@
+{
+  "id": "no-promise-catch",
+  "version": "1.0.0",
+  "summary": "No .catch(): failures are Results, not swallowed rejections.",
+  "guards": "Agents adding .catch(() => {}) to make an error go away.",
+  "languages": [
+    "TypeScript",
+    "Tsx"
+  ],
+  "linters": [
+    "eslint",
+    "oxlint"
+  ],
+  "message": "Don't call .catch(). Wrap the promise with fromPromise and handle the Result.",
+  "license": "UNLICENSED",
+  "tags": [
+    "house-style"
+  ]
+}
