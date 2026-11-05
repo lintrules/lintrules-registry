@@ -18,7 +18,7 @@ cliScenario(e2e, "test", (ctx) => {
 
   test("fails and names the problem when a fixture no longer holds", () => {
     expect(ctx().lintrules(["add", "lintrules/no-em-dash", "--yes"]).code).toBe(0);
-    ctx().write("lint-rules/no-em-dash/fixtures/valid/extra.ts", 'export const a = "x — y";\n');
+    ctx().write("lint-rules/no-em-dash/fixtures/valid/extra.ts", 'export const a = "x \u2014 y";\n');
     const r = ctx().lintrules(["test", "no-em-dash", "--offline"]);
     expect(r.code).toBe(1);
     expect(r.stdout).toContain("unexpected report on line 1");

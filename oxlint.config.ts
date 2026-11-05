@@ -11,7 +11,7 @@ export default defineConfig({
   plugins: ["typescript", "unicorn", "import"],
   categories: { correctness: "off" },
   jsPlugins: [{ name: "lintrules", specifier: "eslint-plugin-lintrules" }],
-  ignorePatterns: [".next/**", "registry-data/**", "lint-rules/**", "tooling/lint-rules/**", "**/_generated/**", "**/dist/**", "next-env.d.ts"],
+  ignorePatterns: [".next/**", "registry-data/**", "e2e/fixtures/**", "lint-rules/**", "tooling/lint-rules/**", "**/_generated/**", "**/dist/**", "next-env.d.ts"],
   rules: {
     "lintrules/rule-error": "error",
     "lintrules/no-em-dash": "error",
