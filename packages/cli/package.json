@@ -1,0 +1,30 @@
+{
+  "name": "lintrules",
+  "version": "0.1.0",
+  "description": "Install and share lint rules for agentic engineering",
+  "type": "module",
+  "license": "UNLICENSED",
+  "bin": { "lintrules": "./dist/bin.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/bin.js",
+    "prepublishOnly": "echo 'Do not publish from this folder. cli-publish.yml packs, checks and publishes the tarball.' && exit 1",
+    "contract:client": "rm -rf src/_generated/contract && openapi-ts && node ./contract/generate-procedures.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.8.1",
+    "cac": "^6.7.14",
+    "lintrules-validator": "link:../../../lintrules/packages/validator",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "^0.99.0",
+    "@types/node": "^22.0.0",
+    "superjson": "^2.2.6",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0"
+  },
+  "engines": { "node": ">=20" }
+}

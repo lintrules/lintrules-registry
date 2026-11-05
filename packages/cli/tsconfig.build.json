@@ -1,0 +1,6 @@
+{
+  "//": "Leaves tests and comments out of dist. tsconfig.json includes tests so editors and type-aware lint check them strictly.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "removeComments": true },
+  "exclude": ["**/*.test.ts", "src/_test"]
+}

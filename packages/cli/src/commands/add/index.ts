@@ -1,0 +1,42 @@
+import { addOptions } from "./add.options.js";
+import { cliErr, type CliError } from "../../core/errors/cli-error.js";
+import { err, ok, type Result } from "../../core/errors/result.js";
+import { out } from "../../core/terminal/out.js";
+import { confirmInstall } from "../_utils/confirm-install.js";
+import { describeRule } from "../_utils/describe-rule.js";
+import { installRules } from "../_utils/install-rules.js";
+import { lockFile } from "../_utils/lock-file.js";
+import { resolveRule } from "../_utils/resolve-rule.js";
+
+const add = addOptions.handle(async ({ refs, yes }, cwd: string): Promise<Result<void, CliError>> => {
+  const lock = await lockFile.read(cwd);
+  if (!lock.ok) return lock;
+  const resolved = [];
+  for (const ref of refs) {
+    const rule = await resolveRule(cwd, ref);
+    if (!rule.ok) return rule;
+    const installed = lock.value.rules[rule.value.id];
+    if (installed)
+      return err(cliErr("Usage", { code: "add.already_installed", what: `${rule.value.id} is already installed from ${installed.source}`, remedy: `run \`lintrules update ${rule.value.id}\`, or \`lintrules remove ${rule.value.id}\` first` }));
+    resolved.push(rule.value);
+  }
+
+  for (const rule of resolved) {
+    out.heading(`${rule.id}@${rule.version} from ${rule.source}`);
+    for (const l of describeRule(rule)) out.info(l);
+  }
+  const confirmed = await confirmInstall(resolved.length === 1 ? "Install this rule?" : `Install these ${resolved.length} rules?`, yes);
+  if (!confirmed.ok) return confirmed;
+  if (!confirmed.value) {
+    out.info("Nothing installed.");
+    return ok(undefined);
+  }
+
+  const installed = await installRules(cwd, resolved);
+  if (!installed.ok) return installed;
+  for (const rule of resolved) out.success(`installed ${rule.id}@${rule.version} into lint-rules/${rule.id}`);
+  out.hint("review lint-rules/ in your next commit; it runs on every lint");
+  return ok(undefined);
+});
+
+export { add };

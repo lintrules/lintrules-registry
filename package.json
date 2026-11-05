@@ -1,0 +1,40 @@
+{
+  "name": "lintrules-registry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed": "tsx scripts/seed-registry.ts",
+    "contract:generate": "node node_modules/@trpc/openapi/dist/cli.mjs src/server/api/routers/cli/index.ts -e cliRouter -o packages/cli/contract/openapi.json --title 'lintrules cli' && node packages/cli/contract/check-spec.mjs && pnpm --filter lintrules contract:client",
+    "lint": "pnpm lint:oxlint && pnpm lint:eslint",
+    "lint:oxlint": "oxlint --report-unused-disable-directives",
+    "lint:eslint": "eslint src packages/cli/src",
+    "typecheck": "tsc --noEmit && pnpm --filter lintrules typecheck",
+    "test": "vitest run",
+    "test:e2e": "RUN_E2E=1 vitest run e2e"
+  },
+  "dependencies": {
+    "@trpc/server": "^11.24.0",
+    "next": "^16.4.5",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "superjson": "^2.2.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@trpc/openapi": "11.24.0-alpha",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "eslint": "^10.14.0",
+    "eslint-plugin-lintrules": "link:../lintrules/packages/eslint-plugin-lintrules",
+    "oxlint": "^1.91.0",
+    "tsx": "^4.22.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.0"
+  },
+  "packageManager": "pnpm@10.33.2"
+}
