@@ -18,6 +18,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+        with:
+          lintrules-repo-token: ${{ secrets.LINTRULES_REPO_TOKEN }}
       - name: Build the CLI
         run: pnpm --filter lintrules build
       - run: pnpm ${{ matrix.task }}

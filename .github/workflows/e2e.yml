@@ -25,6 +25,8 @@ jobs:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+        with:
+          lintrules-repo-token: ${{ secrets.LINTRULES_REPO_TOKEN }}
       - name: Build the registry and the CLI
         run: pnpm build && pnpm --filter lintrules build
       - name: Run every e2e test against a local registry

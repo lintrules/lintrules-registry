@@ -1,5 +1,5 @@
 import tseslint from "typescript-eslint";
-import lintrules from "eslint-plugin-lintrules";
+import lintrules from "@lintrules/eslint-plugin";
 
 // Only the rules that need the TypeScript checker, which Oxlint's JS plugins don't get.
 // Everything else is in oxlint.config.ts.

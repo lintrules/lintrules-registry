@@ -23,7 +23,7 @@ cliScenario(e2e, "init", (ctx) => {
     const r = ctx().lintrules(["init"]);
     expect(r.code, r.stderr).toBe(0);
     expect(r.stdout).toContain('hint: in eslint.config.js, add lintrules.configs.installed("eslint")');
-    expect(r.stdout).toContain('hint: in oxlint.config.ts, add the "eslint-plugin-lintrules" JS plugin');
+    expect(r.stdout).toContain('hint: in oxlint.config.ts, add the "@lintrules/eslint-plugin" JS plugin');
     expect(r.stderr).toBe("");
   });
 

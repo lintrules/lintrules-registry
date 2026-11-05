@@ -1,5 +1,9 @@
 name: Set up both repos
-description: Checks out the public lintrules repo beside this one (the CLI links its validator and the repo its plugin), installs and builds.
+description: Checks out the lintrules repo beside this one (the CLI links its validator and the repo its plugin), installs and builds.
+inputs:
+  lintrules-repo-token:
+    description: A token that can read lintrules/lintrules
+    required: true
 runs:
   using: composite
   steps:
@@ -8,13 +12,16 @@ runs:
       with:
         node-version: 22
         cache: pnpm
-    # Until eslint-plugin-lintrules and lintrules-validator are on npm, this repo links them from a
+    # Until @lintrules/eslint-plugin and @lintrules/validator are on npm, this repo links them from a
     # checkout of the public repo at ../lintrules.
-    - name: Check out the public lintrules repo
+    - name: Check out the lintrules repo
       shell: bash
+      # The repo is private for now, so the clone needs a token with read access to it.
       run: |
-        git clone --depth 1 "https://github.com/${PUBLIC_REPO:-lintrules/lintrules}.git" ../lintrules
+        git clone --depth 1 "https://x-access-token:${LINTRULES_REPO_TOKEN}@github.com/lintrules/lintrules.git" ../lintrules
         cd ../lintrules && pnpm install --frozen-lockfile && pnpm build
+      env:
+        LINTRULES_REPO_TOKEN: ${{ inputs.lintrules-repo-token }}
     - name: Install
       shell: bash
       run: pnpm install --frozen-lockfile

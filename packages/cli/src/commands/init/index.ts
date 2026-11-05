@@ -30,9 +30,9 @@ const init = initOptions.handle(async (_input, cwd: string): Promise<Result<void
   const eslint = await firstExisting(cwd, ESLINT_CONFIGS);
   const oxlint = await firstExisting(cwd, OXLINT_CONFIGS);
   if (!eslint && !oxlint) out.warn("no ESLint or Oxlint config found in this folder");
-  if (eslint) out.hint(`in ${eslint}, add lintrules.configs.installed("eslint") from "eslint-plugin-lintrules"`);
-  if (oxlint) out.hint(`in ${oxlint}, add the "eslint-plugin-lintrules" JS plugin and spread lintrules.installedRules("oxlint")`);
-  out.hint("install the plugin with: npm i -D eslint-plugin-lintrules");
+  if (eslint) out.hint(`in ${eslint}, add lintrules.configs.installed("eslint") from "@lintrules/eslint-plugin"`);
+  if (oxlint) out.hint(`in ${oxlint}, add the "@lintrules/eslint-plugin" JS plugin and spread lintrules.installedRules("oxlint")`);
+  out.hint("install the plugin with: npm i -D @lintrules/eslint-plugin");
   return ok(undefined);
 });
 

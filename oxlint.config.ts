@@ -10,7 +10,7 @@ const raw = (name: string, use: string) => ({ name, message: `Use ${use} instead
 export default defineConfig({
   plugins: ["typescript", "unicorn", "import"],
   categories: { correctness: "off" },
-  jsPlugins: [{ name: "lintrules", specifier: "eslint-plugin-lintrules" }],
+  jsPlugins: [{ name: "lintrules", specifier: "@lintrules/eslint-plugin" }],
   ignorePatterns: [".next/**", "registry-data/**", "e2e/fixtures/**", "lint-rules/**", "tooling/lint-rules/**", "**/_generated/**", "**/dist/**", "next-env.d.ts"],
   rules: {
     "lintrules/rule-error": "error",
