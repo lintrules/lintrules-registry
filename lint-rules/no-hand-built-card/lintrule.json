@@ -1,0 +1,11 @@
+{
+  "id": "no-hand-built-card",
+  "version": "1.0.0",
+  "summary": "Use the shadcn Card instead of a div styled with border, rounded corners and padding.",
+  "guards": "Agents hand-rolling a card out of utility classes, so every card drifts in radius, padding and color instead of sharing one primitive.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Hand-built card. Use <Card> with CardHeader, CardContent and CardFooter from @/components/ui/card.",
+  "license": "MIT",
+  "tags": ["design-system", "shadcn", "tailwind"]
+}

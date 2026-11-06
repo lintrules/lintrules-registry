@@ -1,0 +1,12 @@
+{
+  "id": "no-inline-query-options",
+  "version": "1.0.0",
+  "summary": "Components don't call tRPC's queryOptions or infiniteQueryOptions inline; a co-located .query.ts builds them.",
+  "guards": "Agents inlining trpc.x.queryOptions(...) in a component, so the same query is rebuilt with drifting inputs in every caller and the page prefetch can't share it.",
+  "languages": ["Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Don't call .queryOptions() or .infiniteQueryOptions() in a component. Build them in a co-located <name>.query.ts factory and import it.",
+  "license": "MIT",
+  "tags": ["trpc", "tanstack-query", "data-fetching"]
+}

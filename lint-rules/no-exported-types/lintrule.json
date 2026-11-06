@@ -1,0 +1,12 @@
+{
+  "id": "no-exported-types",
+  "version": "1.0.0",
+  "summary": "Don't export a type or interface; consumers infer it from the value it describes.",
+  "guards": "Agents hand-writing and exporting a type that duplicates a schema, router or function result, which then drifts from the real value.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Don't export types. Infer them where they are used (z.infer, RouterOutputs, Awaited<ReturnType<...>>), or define the shape in a *.schema.ts file.",
+  "license": "MIT",
+  "tags": ["typescript", "type-inference"]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "no-generic-shared-dir",
+  "version": "1.0.0",
+  "summary": "Don't put code in a generic shared place: src/lib, src/utils, common/, shared/, utils.ts or helpers.ts.",
+  "guards": "Agents dumping unrelated helpers into a catch-all folder or file that grows forever and hides who owns each function.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Generic shared folders and files are banned. Co-locate the code in a _utils/ folder next to the code that uses it; src/components/ui is the only shared component folder.",
+  "license": "MIT",
+  "tags": ["file-layout", "co-location"]
+}

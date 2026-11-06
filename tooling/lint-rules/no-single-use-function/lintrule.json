@@ -1,0 +1,12 @@
+{
+  "id": "no-single-use-function",
+  "version": "1.0.0",
+  "summary": "Inline a short non-exported function (3 lines, 150 characters or less) that is called exactly once in its file.",
+  "guards": "Agents wrapping one or two lines in a named helper called once, which makes readers jump around the file to follow simple code.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "This short function is called once in this file. Put its body where it is called, or export it from its own file if it earns a name.",
+  "license": "MIT",
+  "tags": ["clean-code", "house-style"]
+}

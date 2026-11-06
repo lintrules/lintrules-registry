@@ -1,0 +1,5 @@
+rule:
+  kind: member_expression
+  has:
+    field: property
+    regex: ^\$(queryRaw|executeRaw)(Unsafe)?$

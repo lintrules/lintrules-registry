@@ -1,0 +1,13 @@
+rule:
+  any:
+    - kind: call_expression
+      has:
+        field: function
+        kind: identifier
+        regex: ^(useQuery|useInfiniteQuery)$
+    - kind: import_statement
+      has:
+        field: source
+        regex: \.(query|skeleton)["']$
+    - kind: jsx_opening_element
+    - kind: jsx_self_closing_element

@@ -1,0 +1,12 @@
+{
+  "id": "no-unsafe-db-import",
+  "version": "1.0.0",
+  "summary": "Only the tRPC context imports the Prisma client from ~/server/db; everything else reads through ctx.db.",
+  "guards": "Agents importing the raw database client into a router or helper, skipping the scoping the tRPC context puts on every query.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Don't import the database client directly. Use ctx.db in procedures. If this use is genuinely required, disable this line with a reason.",
+  "license": "MIT",
+  "tags": ["prisma", "database", "trpc"]
+}

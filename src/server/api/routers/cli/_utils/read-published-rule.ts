@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { z } from "zod";
 import { appError } from "../../../../result/app-error";
 import { err, ok } from "../../../../result/result";
+import { parseJson } from "../../../../result/parse-json";
 import { registryDir } from "../../../../registry-dir";
 import { ruleHash } from "./rule-hash";
 
@@ -17,20 +19,10 @@ const manifestSchema = z.object({
   license: z.string(),
 });
 
-const parseJson = (text: string): unknown => {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
-};
-
 const byVersion = (a: string, b: string) => {
   const [x, y] = [a, b].map((v) => v.split(/[.-]/).slice(0, 3).map(Number));
   return x![0]! - y![0]! || x![1]! - y![1]! || x![2]! - y![2]!;
 };
-
-const versionsOf = async (dir: string) => (await readdir(dir).catch(() => [])).sort(byVersion);
 
 const filesUnder = async (root: string) => {
   const entries = await readdir(root, { recursive: true, withFileTypes: true });
@@ -42,7 +34,7 @@ const filesUnder = async (root: string) => {
 
 export const readPublishedRule = async (owner: string, name: string, version: string | undefined) => {
   const ruleDir = join(registryDir(), owner, name);
-  const versions = await versionsOf(ruleDir);
+  const versions = (existsSync(ruleDir) ? await readdir(ruleDir) : []).sort(byVersion);
   const picked = version ?? versions.at(-1);
   if (!picked || !versions.includes(picked)) {
     const known = versions.length ? ` Published versions: ${versions.join(", ")}.` : "";
@@ -50,7 +42,8 @@ export const readPublishedRule = async (owner: string, name: string, version: st
   }
   const files = await filesUnder(join(ruleDir, picked));
   const manifestFile = files.find((f) => f.path === "lintrule.json");
-  const manifest = manifestSchema.safeParse(manifestFile ? parseJson(manifestFile.content) : null);
+  const manifestJson = manifestFile ? parseJson(manifestFile.content) : null;
+  const manifest = manifestSchema.safeParse(manifestJson?.ok ? manifestJson.value : null);
   if (!manifest.success) return err(appError("Internal", `${owner}/${name}@${picked} has an unreadable lintrule.json.`));
   return ok({ owner, name, version: picked, hash: ruleHash(files), manifest: manifest.data, files });
 };

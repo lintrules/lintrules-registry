@@ -1,0 +1,11 @@
+{
+  "id": "theme-radius",
+  "version": "1.0.0",
+  "summary": "Corner radius comes only from the theme's rounded-* tokens, never from arbitrary or raw values.",
+  "guards": "Agents eyeballing a mock and writing rounded-[7px] or borderRadius: 6, which drifts from the theme's radius scale.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Off-theme radius. Use rounded-none, rounded-sm, rounded-md, rounded-lg, rounded-xl, rounded-2xl, rounded-3xl, rounded-4xl or rounded-full (bare rounded is a fixed 0.25rem), or var(--radius-*) in styles.",
+  "license": "MIT",
+  "tags": ["design-system", "tailwind", "theme"]
+}

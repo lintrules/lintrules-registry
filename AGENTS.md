@@ -4,7 +4,7 @@ The lintrules.sh registry (a Next.js app) and the `lintrules` CLI (`packages/cli
 
 ## Layout
 
-- `src/server/api/routers/cli/`: the tRPC router the CLI calls. One procedure per file, its input and output in `<procedure>.schema.ts`, helpers in `_utils/`. Procedures return Results internally and throw once, at the edge, with `toTRPCError`.
+- `src/server/api/routers/cli/`: the tRPC router the CLI calls. One procedure per file, its input and output in `<procedure>.schema.ts`, helpers in `_utils/`. Procedures return Results internally and throw once, at the edge, through `orTRPCError`.
 - `packages/cli/src/`: only `bin.ts`, `commands/`, `clients/`, `core/`, `_generated/`, `_test/` (`structure.contract.test.ts`).
   - `core/` touches no outside world except through its one wrapper per raw API. It imports only `core/` and `_generated/`.
   - `clients/` talks to something (the registry). It never imports `commands/`.
@@ -20,6 +20,23 @@ The lintrules.sh registry (a Next.js app) and the `lintrules` CLI (`packages/cli
 - **A command's input is a zod schema.** `<name>.options.ts` exports one `cliInput.define({ usage, args, flags })`; schemas take zod as a parameter so startup never loads it (`imports.contract.test.ts`). Bad input is a `Usage` error, exit code 2. Positionals are declared optional in `bin.ts` so the schema, not cac, reports what is missing.
 - **Nothing installs without a yes.** `add` and `update` print what each rule can touch, then ask. With no TTY they need `--yes`.
 - **Server calls go through `callRegistry`.** It checks the input against the generated contract, maps every failure to a `CliError`, and parses the output. Never cast `unknown` (`no-unchecked-cast`).
+
+## Enforced rules
+
+Every rule below is checked by `scripts/lint-rules-coverage.contract.test.ts`: a lintrules rule must be installed in `lint-rules/`, locked, and on at `error`; a built-in rule must be on at `error`; a contract must have its test file. Write a new rule in `tooling/lint-rules/<id>/`, install it with `lintrules add ./tooling/lint-rules/<id>`, then add it here.
+
+| Group | Rules | What they ban |
+| --- | --- | --- |
+| Errors and control flow | `no-let`, `no-throw`, `no-try`, `no-promise-catch`, `must-use-result`, `literal-error-code` | Mutable bindings, exceptions as control flow, dropped Results, computed error codes |
+| One wrapper per raw API | `no-raw-process`, `no-raw-json-parse`, `no-raw-ansi`, `node/no-process-env`, `no-restricted-imports` | Raw `process`, `JSON.parse`, ANSI codes, `process.env` and raw modules outside their wrapper |
+| Clean code | `no-console`, `max-comment-lines`, `no-em-dash`, `no-vague-name`, `no-single-use-function`, `no-unexplained-as-never`, `no-unchecked-cast` | Stray logs, long comments, long dashes, names like `data` or `helper`, one-caller wrappers, unexplained casts |
+| One thing per file | `one-value-export-per-file`, `no-exported-types`, `no-types-file`, `no-generic-shared-dir`, `no-cross-subtree-private-import` | Grab-bag modules, `types.ts`, `src/lib` and `utils.ts`, reaching into another subtree's `_components` or `_utils` |
+| UI and theme | `no-hardcoded-color`, `theme-radius`, `no-hand-built-card`, `no-arbitrary-tailwind-value`, `no-restyled-primitive`, `no-shadow-on-surface`, `no-inline-svg-illustration`, `react/forbid-elements`, `contract:no-stray-css` | Raw colors and radii, hand-built cards, arbitrary Tailwind values, restyled primitives, shadows on cards, inline drawing paths, native controls, CSS outside `globals.css` |
+| Fonts | `no-font-outside-definitions`, `nextjs/no-page-custom-font`, `nextjs/google-font-display` | `next/font` calls, `@font-face`, font links and `font-family` anywhere but `src/styles/fonts.ts` |
+| Data fetching | `no-inline-query-options`, `require-colocated-query-file`, `require-colocated-skeleton`, `pure-query-file`, `no-awaited-prefetch`, `prefetch-needs-hydrate` | Query options built inline, a component without its `.query.ts` and `.skeleton.tsx`, blocking prefetches, prefetches without `HydrateClient` |
+| Next.js | `no-db-in-page`, `nextjs/no-html-link-for-pages`, `nextjs/no-img-element` | Database calls in `page.tsx` and `layout.tsx`, plain anchors and images, and `next/link` (use `PrefetchLink`, through `no-restricted-imports`) |
+| Database | `single-prisma-client`, `require-prisma-select`, `no-unsafe-raw-query`, `no-unsafe-db-import` | A second Prisma client, unbounded writes, raw SQL outside TypedSQL, importing the db outside the tRPC context |
+| Tests | `no-mock-own-db`, `no-mock-own-module`, `no-hand-built-trpc-ctx`, `no-call-order-assertion`, `no-process-env-write`, `prefer-stub-env`, `contract:e2e-coverage` | Mocking our own code or database, asserting call order, writing env directly, a command without e2e coverage on Linux and Windows |
 
 ## The contract
 

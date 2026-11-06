@@ -1,0 +1,5 @@
+rule:
+  pattern: vi.$M($$$ARGS)
+constraints:
+  M:
+    regex: ^(mock|doMock)$

@@ -1,0 +1,6 @@
+rule:
+  any:
+    - kind: export_statement
+      regex: ^export\s+(default\s+)?(type|interface)\b
+    - kind: export_specifier
+      regex: ^type\s

@@ -1,0 +1,12 @@
+{
+  "id": "one-value-export-per-file",
+  "version": "1.0.0",
+  "summary": "Export at most one value per file; type exports, *.schema.ts files and Next.js route files are exempt.",
+  "guards": "Agents piling several unrelated exports into one module instead of giving each concern its own file.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Only one value export per file. Move this export into its own file named after it.",
+  "license": "MIT",
+  "tags": ["file-layout", "one-concern-per-file"]
+}

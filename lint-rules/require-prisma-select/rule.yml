@@ -1,0 +1,61 @@
+utils:
+  key-select:
+    any:
+      - kind: pair
+        has: { field: key, regex: ^select$ }
+      - kind: shorthand_property_identifier
+        regex: ^select$
+  key-model:
+    any:
+      - kind: pair
+        has: { field: key, regex: ^model$ }
+      - kind: shorthand_property_identifier
+        regex: ^model$
+  key-data:
+    any:
+      - kind: pair
+        has: { field: key, regex: ^data$ }
+      - kind: shorthand_property_identifier
+        regex: ^data$
+  key-create:
+    any:
+      - kind: pair
+        has: { field: key, regex: ^create$ }
+      - kind: shorthand_property_identifier
+        regex: ^create$
+  key-update:
+    any:
+      - kind: pair
+        has: { field: key, regex: ^update$ }
+      - kind: shorthand_property_identifier
+        regex: ^update$
+rule:
+  kind: call_expression
+  any:
+    - all:
+        - has:
+            field: function
+            kind: member_expression
+            has: { field: property, regex: ^(create|update)$ }
+        - has:
+            field: arguments
+            has:
+              kind: object
+              all:
+                - has: { matches: key-data }
+                - not: { has: { matches: key-select } }
+                - not: { has: { matches: key-model } }
+    - all:
+        - has:
+            field: function
+            kind: member_expression
+            has: { field: property, regex: ^upsert$ }
+        - has:
+            field: arguments
+            has:
+              kind: object
+              all:
+                - has: { matches: key-create }
+                - has: { matches: key-update }
+                - not: { has: { matches: key-select } }
+                - not: { has: { matches: key-model } }

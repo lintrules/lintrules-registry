@@ -17,7 +17,6 @@ const attempt = async <T>(path: string, work: () => Promise<T>): Promise<Result<
 const missingAs = <T>(r: Result<T, FsFailure>, fallback: T): Result<T, FsFailure> =>
   !r.ok && r.error.errno === "ENOENT" ? ok(fallback) : r;
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const RENAME_RETRY_MS = [20, 50, 100, 200, 400, 800];
 
 // Windows can hold a file open for a moment after it is written (antivirus, indexer); retry the rename.
@@ -27,7 +26,7 @@ const renameWithRetry = async (from: string, to: string): Promise<void> => {
     if (r.ok) return;
     const busy = ["EPERM", "EACCES", "EBUSY"].includes(r.error.errno ?? "");
     if (process.platform !== "win32" || !busy || delay < 0) return Promise.reject(r.error.cause);
-    await sleep(delay);
+    await new Promise((resolve) => setTimeout(resolve, delay));
   }
 };
 
@@ -46,9 +45,9 @@ const files = {
   writeAtomic: (path: string, text: string) =>
     attempt(path, async () => {
       await mkdir(dirname(path), { recursive: true });
-      const tmp = `${path}.${process.pid}.${Date.now()}.tmp`;
-      await writeFile(tmp, text);
-      await renameWithRetry(tmp, path);
+      const partial = `${path}.${process.pid}.${Date.now()}.tmp`;
+      await writeFile(partial, text);
+      await renameWithRetry(partial, path);
     }),
   remove: (path: string) => attempt(path, () => rm(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })),
   // Every file under root, as forward-slash paths relative to root, sorted.

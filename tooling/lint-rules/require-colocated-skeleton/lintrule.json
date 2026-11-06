@@ -1,0 +1,12 @@
+{
+  "id": "require-colocated-skeleton",
+  "version": "1.0.0",
+  "summary": "A route component that loads data has a sibling <name>.skeleton.tsx and renders it while the query is pending.",
+  "guards": "Agents shipping a data-loading component that shows nothing or a spinner while pending, so the layout jumps when data lands.",
+  "languages": ["Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath", "fileExists"],
+  "message": "This component loads data, so add a sibling <name>.skeleton.tsx that mirrors its loaded layout, import it, and render it while the query is pending.",
+  "license": "MIT",
+  "tags": ["tanstack-query", "loading-states", "file-layout"]
+}

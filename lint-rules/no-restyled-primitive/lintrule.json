@@ -1,0 +1,11 @@
+{
+  "id": "no-restyled-primitive",
+  "version": "1.0.0",
+  "summary": "Don't override the color or shape of a shadcn primitive through className; use its variants.",
+  "guards": "Agents passing bg-*, text-color, border or rounded classes to a Button or Card to match a mock, so the same primitive looks different on every screen.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Don't restyle a shadcn primitive's color or shape in className. Use its variant or size props, or add a variant in src/components/ui if the design calls for one.",
+  "license": "MIT",
+  "tags": ["design-system", "shadcn", "tailwind"]
+}

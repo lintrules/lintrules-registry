@@ -1,0 +1,12 @@
+{
+  "id": "pure-query-file",
+  "version": "1.0.0",
+  "summary": "A .query.ts or prefetch.ts file only builds query options: no hooks, no JSX, no database access, no module-level side effects.",
+  "guards": "Agents turning a query factory into a hook or a component, or reading the database from it, so server prefetch and client query stop sharing one pure definition.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Query files only build query options. Take the trpc proxy as a parameter instead of calling a hook, keep JSX in components, and leave database reads to tRPC procedures.",
+  "license": "MIT",
+  "tags": ["trpc", "tanstack-query", "data-fetching", "purity"]
+}

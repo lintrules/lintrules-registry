@@ -1,0 +1,12 @@
+{
+  "id": "no-types-file",
+  "version": "1.0.0",
+  "summary": "Don't create a types.ts or *.types.ts file.",
+  "guards": "Agents collecting hand-written types into a dump file that drifts from the values it describes, instead of inferring types where the value is defined.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Type dump files are banned. Infer the type from its source (z.infer, RouterOutputs, Awaited<ReturnType<...>>) where it is used, or keep it next to its one owner.",
+  "license": "MIT",
+  "tags": ["typescript", "file-layout"]
+}

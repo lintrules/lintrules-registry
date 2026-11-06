@@ -1,0 +1,12 @@
+{
+  "id": "no-mock-own-module",
+  "version": "1.0.0",
+  "summary": "Tests mock only external services, never the project's own modules.",
+  "guards": "Agents mocking the project's own helpers to force a test green, so the test no longer runs the code it claims to cover.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Don't mock our own module. Run the real code and fake only the external service it reaches; for a client wrapping one, disable this line with the service as the reason.",
+  "license": "MIT",
+  "tags": ["testing", "vitest"]
+}

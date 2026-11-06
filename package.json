@@ -11,10 +11,11 @@
     "contract:generate": "node node_modules/@trpc/openapi/dist/cli.mjs src/server/api/routers/cli/index.ts -e cliRouter -o packages/cli/contract/openapi.json --title 'lintrules cli' && node packages/cli/contract/check-spec.mjs && pnpm --filter lintrules contract:client",
     "lint": "pnpm lint:oxlint && pnpm lint:eslint",
     "lint:oxlint": "oxlint --report-unused-disable-directives",
-    "lint:eslint": "eslint packages/cli/src",
+    "lint:eslint": "eslint src packages/cli/src scripts",
     "typecheck": "tsc --noEmit && pnpm --filter lintrules typecheck",
     "test": "vitest run",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts"
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "lint-rules:test": "node packages/cli/dist/bin.js test --offline"
   },
   "dependencies": {
     "@trpc/server": "^11.24.0",

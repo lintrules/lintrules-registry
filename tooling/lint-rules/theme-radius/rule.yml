@@ -1,0 +1,8 @@
+rule:
+  any:
+    - kind: string_fragment
+      regex: rounded
+    - kind: pair
+      has:
+        field: key
+        regex: ^["']?(border|border(Top|Bottom)(Left|Right)|border(Start|End)(Start|End))Radius["']?$

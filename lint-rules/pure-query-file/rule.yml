@@ -1,0 +1,35 @@
+rule:
+  any:
+    - kind: call_expression
+      has:
+        field: function
+        kind: identifier
+        regex: ^use[A-Z]
+    - kind: member_expression
+      has:
+        field: property
+        regex: ^db$
+    - kind: member_expression
+      has:
+        field: object
+        kind: identifier
+        regex: ^(db|prisma)$
+    - kind: import_statement
+      has:
+        field: source
+        regex: (server/db|@prisma/client|generated/prisma)(/index)?["']$
+      not:
+        regex: ^import\s+type\b
+    - any:
+        - kind: jsx_element
+        - kind: jsx_self_closing_element
+      not:
+        inside:
+          kind: jsx_element
+          stopBy: end
+    - kind: expression_statement
+      inside:
+        kind: program
+      not:
+        has:
+          kind: string

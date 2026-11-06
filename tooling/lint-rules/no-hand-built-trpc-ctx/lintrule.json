@@ -1,0 +1,11 @@
+{
+  "id": "no-hand-built-trpc-ctx",
+  "version": "1.0.0",
+  "summary": "Procedure tests build their caller through the shared caller fixture, never a hand-cast tRPC context.",
+  "guards": "Agents faking a tRPC context in a test with as unknown as Ctx, so the real auth and middleware never run.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Don't build a tRPC context by hand. Call the procedure through the shared caller fixture (src/server/api/caller.fixture.ts) so the real context and middleware run.",
+  "license": "MIT",
+  "tags": ["testing", "trpc"]
+}

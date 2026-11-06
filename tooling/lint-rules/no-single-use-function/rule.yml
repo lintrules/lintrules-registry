@@ -1,0 +1,34 @@
+utils:
+  short-body:
+    has:
+      field: body
+      pattern: $BODY
+  not-type-guard:
+    not:
+      has:
+        field: return_type
+        kind: type_predicate_annotation
+rule:
+  any:
+    - kind: function_declaration
+      all:
+        - not: { inside: { kind: export_statement } }
+        - has: { field: name, pattern: $NAME }
+        - matches: short-body
+        - matches: not-type-guard
+    - kind: variable_declarator
+      all:
+        - not: { inside: { kind: lexical_declaration, inside: { kind: export_statement } } }
+        - has: { field: name, kind: identifier, pattern: $NAME }
+        - has:
+            field: value
+            any:
+              - kind: arrow_function
+              - kind: function_expression
+            all:
+              - matches: short-body
+              - matches: not-type-guard
+    - kind: identifier
+    - kind: shorthand_property_identifier
+    - kind: call_expression
+      has: { field: function, kind: identifier, pattern: $CALLEE }

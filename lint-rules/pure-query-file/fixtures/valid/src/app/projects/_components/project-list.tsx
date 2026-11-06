@@ -1,0 +1,12 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import { useTRPC } from "~/trpc/react";
+import { projectListQuery } from "./project-list.query";
+
+export function ProjectList({ teamId }: { teamId: string }) {
+  const trpc = useTRPC();
+  const projects = useQuery(projectListQuery(trpc, teamId));
+  return <ul>{projects.data?.map((p) => <li key={p.id}>{p.name}</li>)}</ul>;
+}

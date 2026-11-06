@@ -1,0 +1,7 @@
+rule:
+  kind: import_statement
+  not:
+    regex: ^import\s+type\b
+  has:
+    field: source
+    pattern: $SRC

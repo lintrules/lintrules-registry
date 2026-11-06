@@ -1,0 +1,15 @@
+rule:
+  any:
+    - kind: import_specifier
+      has:
+        field: name
+        regex: ^createCaller$
+      inside:
+        kind: import_statement
+        stopBy: end
+        has:
+          field: source
+          regex: ^["'`]~/server/api/root["'`]$
+    - kind: type_query
+      regex: ^typeof\s+createTRPCContext$
+    - pattern: $X as unknown as Ctx

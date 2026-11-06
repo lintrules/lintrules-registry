@@ -1,0 +1,12 @@
+{
+  "id": "require-colocated-query-file",
+  "version": "1.0.0",
+  "summary": "A component that runs a tRPC query imports its query options from a co-located .query.ts factory.",
+  "guards": "Agents building tRPC query options inside the component, leaving no factory the page can prefetch with the same key.",
+  "languages": ["Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "This component runs a tRPC query but imports no .query factory. Move its query options into a co-located <name>.query.ts and import them.",
+  "license": "MIT",
+  "tags": ["trpc", "tanstack-query", "data-fetching", "file-layout"]
+}

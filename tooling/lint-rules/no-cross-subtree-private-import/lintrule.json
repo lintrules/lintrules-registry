@@ -1,0 +1,12 @@
+{
+  "id": "no-cross-subtree-private-import",
+  "version": "1.0.0",
+  "summary": "Don't import another subtree's private folder, like its _components, _utils or _hooks.",
+  "guards": "Agents reaching into a sibling route's private _ folder to reuse code, which couples two features through code only one of them owns.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "This imports a private (_) folder owned by another subtree. Move the shared code up to a _ folder in the closest common parent, or keep a copy next to its own owner.",
+  "license": "MIT",
+  "tags": ["file-layout", "co-location", "imports"]
+}

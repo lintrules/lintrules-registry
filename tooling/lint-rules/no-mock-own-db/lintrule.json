@@ -1,0 +1,12 @@
+{
+  "id": "no-mock-own-db",
+  "version": "1.0.0",
+  "summary": "Tests never mock the database client or Prisma; they seed rows and run on Postgres.",
+  "guards": "Agents making a test pass by mocking the Prisma client, so the test checks the mock instead of the real queries.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Don't mock the database. Seed the rows the test needs and run it against a real Postgres.",
+  "license": "MIT",
+  "tags": ["testing", "prisma", "vitest"]
+}
