@@ -30,7 +30,8 @@ cliScenario(e2e, "add", (ctx) => {
     expect(ctx().read("lint-rules", "no-em-dash", "check.js")).toContain("function check");
     const lock = JSON.parse(ctx().read("lintrules.lock"));
     expect(lock.rules["prefer-stub-env"]).toMatchObject({ source: "lintrules/lintrules/prefer-stub-env", version: "1.1.0" });
-    expect(lock.rules["no-em-dash"].hash).toMatch(/^sha256-[0-9a-f]{64}$/);
+    // The same hash on every OS, and the one the seeded registry served before R2.
+    expect(lock.rules["no-em-dash"].hash).toBe("sha256-96b9825c4d772f219ee610b903158091923d9daac805981123a499f95c80664d");
   });
 
   test("plants a repo the registry has never seen, then skips indexing the second time", async () => {
