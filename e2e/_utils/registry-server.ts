@@ -7,11 +7,14 @@ import { join } from "node:path";
 import type { TestProject } from "vitest/node";
 import { runPrisma } from "../../scripts/run-prisma";
 import { scratchDatabase } from "../../scripts/scratch-database";
+import { testNamespace } from "../../src/server/search/test-namespace";
 import { CLI_BIN, FIXTURE_REGISTRY, ROOT } from "./paths";
 
 declare module "vitest" {
   export interface ProvidedContext {
     registryUrl: string;
+    // The Turbopuffer namespace the registry searches, or "" when search answers from Postgres.
+    searchNamespace: string;
   }
 }
 
@@ -56,11 +59,22 @@ export default async function setup(project: TestProject) {
     cleanUp();
     throw new Error(`could not seed ${database.name}`);
   }
+  // Search gets a rules-test-<run id> namespace: the one `pnpm verify` made, or one of this run's own
+  // that is dropped at the end. Without Turbopuffer, or when it cannot be reached, search uses Postgres.
+  const given = process.env.TURBOPUFFER_NAMESPACE;
+  const own = given?.startsWith("rules-test-") ? null : testNamespace();
+  const namespace = own ? (own.ok ? own.value.name : undefined) : given;
+  const indexed =
+    namespace !== undefined &&
+    spawnSync(process.execPath, [tsx, "scripts/reindex-search.ts"], { cwd: ROOT, env: { ...env, TURBOPUFFER_NAMESPACE: namespace }, stdio: "inherit", windowsHide: true })
+      .status === 0;
+  if (!indexed) console.warn(`search e2e runs on the Postgres fallback: ${namespace ? `could not index ${namespace}` : "TURBOPUFFER_API_KEY or TURBOPUFFER_REGION is not set"}`);
   const port = await freePort();
   const nextBin = createRequire(join(ROOT, "package.json")).resolve("next/dist/bin/next");
   const child = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
     cwd: ROOT,
-    env,
+    // spawn leaves out a variable whose value is undefined.
+    env: { ...env, TURBOPUFFER_NAMESPACE: indexed ? namespace : undefined },
     stdio: "ignore",
     windowsHide: true,
   });
@@ -69,6 +83,7 @@ export default async function setup(project: TestProject) {
     child.kill();
     await exited;
     cleanUp();
+    if (own?.ok) await own.value.drop();
   };
   const url = `http://127.0.0.1:${port}`;
   try {
@@ -78,5 +93,6 @@ export default async function setup(project: TestProject) {
     throw e;
   }
   project.provide("registryUrl", url);
+  project.provide("searchNamespace", indexed && namespace ? namespace : "");
   return stop;
 }

@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { testNamespace } from "../src/server/search/test-namespace";
 import { scratchDatabase } from "./scratch-database";
 
 // `pnpm verify`: the whole stack, in order, stopping at the first failure. It ends with a summary
@@ -11,7 +12,28 @@ const ROOT = join(import.meta.dirname, "..");
 const started = Date.now();
 const database = scratchDatabase("lintrules_verify");
 const blobDir = mkdtempSync(join(tmpdir(), "lintrules-verify-blobs-"));
-const stackEnv = { ...process.env, DATABASE_URL: database.url, DATABASE_URL_UNPOOLED: database.url, LINTRULES_BLOB_DIR: blobDir };
+// Search gets a namespace of this run's own, rules-test-<run id>, never rules-staging or rules-prod.
+const search = testNamespace();
+const stackEnv = {
+  ...process.env,
+  TURBOPUFFER_NAMESPACE: undefined,
+  DATABASE_URL: database.url,
+  DATABASE_URL_UNPOOLED: database.url,
+  LINTRULES_BLOB_DIR: blobDir,
+  ...(search.ok ? { TURBOPUFFER_NAMESPACE: search.value.name } : {}),
+};
+const searchNote = search.ok ? `Turbopuffer namespace ${search.value.name}` : `no Turbopuffer (${search.error}): search ran on the Postgres fallback`;
+
+// Pass, fail or Ctrl-C, the run's database, blobs and namespace go.
+const cleanUp = async () => {
+  database.drop();
+  rmSync(blobDir, { recursive: true, force: true });
+  if (search.ok) console.log(`${(await search.value.drop()) ? "deleted" : "COULD NOT DELETE"} ${search.value.name}`);
+};
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.once(signal, () => {
+    void cleanUp().then(() => process.exit(130));
+  });
 
 type Step = { name: string; ok: boolean; ms: number; detail: string };
 const steps: Step[] = [];
@@ -66,6 +88,8 @@ const summary = (passed: boolean) =>
   [
     `pnpm verify ${passed ? "passed" : "FAILED"} in ${seconds(Date.now() - started)} (${process.platform} ${process.arch}, node ${process.version})`,
     "",
+    `Search: ${searchNote}.`,
+    "",
     "| Step | Result | Time | Detail |",
     "| --- | --- | --- | --- |",
     ...steps.map((s) => `| ${s.name} | ${s.ok ? "ok" : "FAILED"} | ${seconds(s.ms)} | ${s.detail} |`),
@@ -103,10 +127,10 @@ const pipeline: readonly [string, () => Promise<{ ok: boolean; detail: string }>
   [
     "Unit tests",
     async () => {
-      const registry = await pnpm(["test"], vitestCount, { RUN_DB: "1" });
+      const registry = await pnpm(["test"], vitestCount, { RUN_DB: "1", RUN_SEARCH: "1" });
       if (!registry.ok) return registry;
       const cli = await pnpm(["--filter", "lintrules", "test"], vitestCount);
-      return { ok: cli.ok, detail: `registry with RUN_DB=1: ${registry.detail}; CLI: ${cli.detail}` };
+      return { ok: cli.ok, detail: `registry with RUN_DB=1 RUN_SEARCH=1: ${registry.detail}; CLI: ${cli.detail}` };
     },
   ],
   [
@@ -123,7 +147,6 @@ const pipeline: readonly [string, () => Promise<{ ok: boolean; detail: string }>
 ];
 
 const passed = await pipeline.reduce(async (prev, [name, body]) => (await prev) && step(name, body), Promise.resolve(true));
-database.drop();
-rmSync(blobDir, { recursive: true, force: true });
+await cleanUp();
 console.log(`\n${summary(passed)}`);
 process.exitCode = passed ? 0 : 1;

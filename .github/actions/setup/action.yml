@@ -8,6 +8,12 @@ outputs:
   npm-token:
     description: The npm token from Doppler, for the publish workflow
     value: ${{ steps.doppler.outputs.NPM_TOKEN }}
+  turbopuffer-api-key:
+    description: The Turbopuffer key from Doppler; search tests make and delete their own rules-test-* namespaces with it
+    value: ${{ steps.doppler.outputs.TURBOPUFFER_API_KEY }}
+  turbopuffer-region:
+    description: The Turbopuffer region from Doppler
+    value: ${{ steps.doppler.outputs.TURBOPUFFER_REGION }}
 runs:
   using: composite
   steps:
