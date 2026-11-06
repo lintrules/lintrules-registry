@@ -33,12 +33,16 @@ export const listedRules = async (db: PrismaClient, page: Page) => {
     }),
   );
   if (!found.ok) return err(dbFailure("list rules", found.error));
+  // A badge belongs to a GitHub id; Gardener.login is the login that id last answered to.
+  const logins = [...new Set(found.value.map((r) => r.publisher.login))];
+  const gardeners = await fromPromise(db.gardener.findMany({ where: { login: { in: logins }, verifiedAt: { not: null } }, select: { login: true } }));
+  if (!gardeners.ok) return err(dbFailure("list verified gardeners", gardeners.error));
+  const verified = new Set(gardeners.value.map((g) => g.login));
   const rules = found.value.flatMap((r) => {
     const latest = r.versions.toSorted(byVersion).at(-1);
     const manifest = searchManifestSchema.safeParse(latest?.manifest);
     if (!latest || !manifest.success) return [];
-    // Verified gardeners arrive in R4; until then nobody is verified.
-    return [{ id: r.id, owner: r.publisher.login, repo: r.repo, name: r.name, installs: r.installs, verified: false, version: latest.version, manifest: manifest.data }];
+    return [{ id: r.id, owner: r.publisher.login, repo: r.repo, name: r.name, installs: r.installs, verified: verified.has(r.publisher.login), version: latest.version, manifest: manifest.data }];
   });
   const listed: Result<{ rules: typeof rules; last: string | undefined }, AppError> = ok({ rules, last: found.value.at(-1)?.id });
   return listed;
