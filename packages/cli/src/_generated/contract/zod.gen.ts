@@ -99,3 +99,118 @@ export const zIndexRuleResponse = z.object({
         })
     })
 });
+
+export const zSearchRulesQuery = z.object({
+    input: z.object({
+        q: z.string().optional(),
+        owner: z.string().optional(),
+        library: z.string().optional(),
+        tag: z.string().optional(),
+        linter: z.string().optional(),
+        verified: z.boolean().optional(),
+        fixKind: z.enum([
+            'fix',
+            'suggestion',
+            'none'
+        ]).optional(),
+        limit: z.number().optional()
+    })
+});
+
+/**
+ * Successful response
+ */
+export const zSearchRulesResponse = z.object({
+    result: z.object({
+        data: z.object({
+            results: z.array(z.object({
+                owner: z.string(),
+                repo: z.string(),
+                name: z.string(),
+                summary: z.string(),
+                verified: z.boolean(),
+                installs: z.number(),
+                fixKind: z.enum([
+                    'fix',
+                    'suggestion',
+                    'none'
+                ]),
+                linters: z.array(z.string()),
+                tags: z.array(z.string()),
+                libraries: z.array(z.string())
+            })),
+            source: z.enum(['index', 'database']),
+            partial: z.boolean()
+        })
+    })
+});
+
+export const zGetRuleQuery = z.object({
+    input: z.object({
+        owner: z.string(),
+        repo: z.string(),
+        rule: z.string(),
+        version: z.string().optional()
+    })
+});
+
+/**
+ * Successful response
+ */
+export const zGetRuleResponse = z.object({
+    result: z.object({
+        data: z.object({
+            owner: z.string(),
+            repo: z.string(),
+            rule: z.string(),
+            version: z.string(),
+            hash: z.string(),
+            publishedAt: z.string(),
+            installs: z.number(),
+            verified: z.boolean(),
+            manifest: z.object({
+                id: z.string(),
+                summary: z.string(),
+                guards: z.string(),
+                languages: z.array(z.string()),
+                linters: z.array(z.string()),
+                helpers: z.array(z.string()),
+                fixKind: z.enum([
+                    'fix',
+                    'suggestion',
+                    'none'
+                ]),
+                license: z.string(),
+                tags: z.array(z.string()),
+                libraries: z.array(z.string())
+            }),
+            files: z.array(z.object({
+                path: z.string()
+            })),
+            versions: z.array(z.string())
+        })
+    })
+});
+
+export const zListVersionsQuery = z.object({
+    input: z.object({
+        owner: z.string(),
+        repo: z.string(),
+        rule: z.string()
+    })
+});
+
+/**
+ * Successful response
+ */
+export const zListVersionsResponse = z.object({
+    result: z.object({
+        data: z.object({
+            versions: z.array(z.object({
+                version: z.string(),
+                hash: z.string(),
+                publishedAt: z.string()
+            }))
+        })
+    })
+});

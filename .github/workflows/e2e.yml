@@ -55,7 +55,10 @@ jobs:
         run: pnpm build && pnpm --filter lintrules build
       - name: Run every e2e test against a local registry
         run: pnpm test:e2e
+        # Search gets a rules-test-<run id> namespace, deleted when the run ends; without a key it uses Postgres.
         env:
+          TURBOPUFFER_API_KEY: ${{ steps.setup.outputs.turbopuffer-api-key }}
+          TURBOPUFFER_REGION: ${{ steps.setup.outputs.turbopuffer-region }}
           E2E_GITHUB_REPO: ${{ steps.setup.outputs.e2e-github-repo }}
           GITHUB_APP_ID: ${{ steps.setup.outputs.github-app-id }}
           GITHUB_APP_PRIVATE_KEY: ${{ steps.setup.outputs.github-app-private-key }}

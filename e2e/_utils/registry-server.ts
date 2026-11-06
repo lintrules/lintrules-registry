@@ -7,6 +7,8 @@ import { join } from "node:path";
 import type { TestProject } from "vitest/node";
 import { runPrisma } from "../../scripts/run-prisma";
 import { scratchDatabase } from "../../scripts/scratch-database";
+import { missingNamespace } from "../../src/server/search/missing-namespace";
+import { testNamespace } from "../../src/server/search/test-namespace";
 import { fixtureRule, pushRepo } from "./fixture-repos";
 import { startGitFixtureServer } from "./git-fixture-server";
 import { CLI_BIN, ROOT } from "./paths";
@@ -16,6 +18,8 @@ declare module "vitest" {
     registryUrl: string;
     // A second registry that reads real GitHub as the lintrules app, or "" when the app is not configured.
     githubRegistryUrl: string;
+    // The Turbopuffer namespace the registry searches, or "" when search answers from Postgres.
+    searchNamespace: string;
   }
 }
 
@@ -58,7 +62,17 @@ export default async function setup(project: TestProject) {
   const repoRoot = mkdtempSync(join(tmpdir(), "lintrules-e2e-repos-"));
   const fixture = await startGitFixtureServer(repoRoot);
   const children: ChildProcess[] = [];
+  // Search gets a rules-test-<run id> namespace: the one `pnpm verify` made, or one of this run's own
+  // that is dropped at the end. Planting a rule syncs it there. Without Turbopuffer, or when it does
+  // not answer, search uses Postgres.
+  const given = process.env.TURBOPUFFER_NAMESPACE;
+  const own = given?.startsWith("rules-test-") ? null : testNamespace();
+  const search = own ?? testNamespace(given);
+  const reachable = search.ok ? await search.value.ns.metadata().then(() => true, (e: unknown) => missingNamespace(e)) : false;
+  const namespace = search.ok && reachable ? search.value.name : undefined;
+  if (!namespace) console.warn(`search e2e runs on the Postgres fallback: ${search.ok ? `Turbopuffer did not answer for ${search.value.name}` : "TURBOPUFFER_API_KEY or TURBOPUFFER_REGION is not set"}`);
   const stop = async () => {
+    if (own?.ok) await own.value.drop();
     for (const child of children) {
       const exited = child.exitCode === null ? new Promise((resolveExit) => child.once("exit", resolveExit)) : null;
       child.kill();
@@ -77,7 +91,8 @@ export default async function setup(project: TestProject) {
 
   const base = { ...process.env, DATABASE_URL: database.url, DATABASE_URL_UNPOOLED: database.url, LINTRULES_BLOB_DIR: blobDir, NODE_ENV: "production" as const };
   const withoutApp = Object.fromEntries(Object.entries(base).filter(([k]) => !(GITHUB_APP as readonly string[]).includes(k)));
-  const local = await startNext({ ...withoutApp, NODE_ENV: "production", GITHUB_API_URL: fixture.url });
+  // spawn leaves out a variable whose value is undefined.
+  const local = await startNext({ ...withoutApp, NODE_ENV: "production", GITHUB_API_URL: fixture.url, TURBOPUFFER_NAMESPACE: namespace });
   children.push(local.child);
   const appReady = GITHUB_APP.every((k) => process.env[k]);
   const real = appReady ? await startNext({ ...base, GITHUB_API_URL: "https://api.github.com" }) : null;
@@ -91,5 +106,6 @@ export default async function setup(project: TestProject) {
   project.provide("registryUrl", local.url);
   project.provide("githubApiUrl", fixture.url);
   project.provide("githubRegistryUrl", real?.url ?? "");
+  project.provide("searchNamespace", namespace ?? "");
   return stop;
 }
