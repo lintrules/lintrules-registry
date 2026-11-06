@@ -8,6 +8,20 @@ outputs:
   npm-token:
     description: The npm token from Doppler, for the publish workflow
     value: ${{ steps.doppler.outputs.NPM_TOKEN }}
+  # For the e2e smoke test that plants from real GitHub. Empty until the operator adds them to
+  # lintrules-ci/github, and the test skips while they are.
+  e2e-github-repo:
+    description: E2E_GITHUB_REPO from Doppler
+    value: ${{ steps.doppler.outputs.E2E_GITHUB_REPO }}
+  github-app-id:
+    description: GITHUB_APP_ID from Doppler
+    value: ${{ steps.doppler.outputs.GITHUB_APP_ID }}
+  github-app-private-key:
+    description: GITHUB_APP_PRIVATE_KEY from Doppler
+    value: ${{ steps.doppler.outputs.GITHUB_APP_PRIVATE_KEY }}
+  github-app-installation-id:
+    description: GITHUB_APP_INSTALLATION_ID from Doppler
+    value: ${{ steps.doppler.outputs.GITHUB_APP_INSTALLATION_ID }}
 runs:
   using: composite
   steps:

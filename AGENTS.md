@@ -10,6 +10,7 @@ The lintrules.sh registry (a Next.js app) and the `lintrules` CLI (`packages/cli
   - `clients/` talks to something (the registry). It never imports `commands/`.
   - `commands/<name>/` is `<name>.options.ts` + `index.ts`. Helpers shared by commands live in `commands/_utils/`.
 - `tooling/lint-rules/`: this repo's own lint rules, installed with `lintrules add ./tooling/lint-rules/<id>`.
+- `src/server/indexing/`: lists a rule the first time someone plants it. It reads one commit of a public GitHub repo (as the lintrules GitHub App when `GITHUB_APP_*` are set), runs `@lintrules/validator` in process, and stores each rule `valid` or `rejected`.
 - `e2e/`: end-to-end tests of the built CLI against a real `next start` registry.
 
 ## The CLI's rules
@@ -46,7 +47,7 @@ Every rule below is checked by `scripts/lint-rules-coverage.contract.test.ts`: a
 
 - Unit: co-located `*.test.ts` in `packages/cli/src`. Assert on the `CliError` `code` and on `out`'s text, never on colour codes. `_test/trpc-response.ts` replies in the real tRPC wire format, so registry calls run through `callRegistry`. Change env only with `vi.stubEnv` (`prefer-stub-env`).
 - E2E: one `e2e/commands/<command>.e2e.test.ts` per command, each starting with `export const e2e = { os, paths, covers } satisfies E2eHeader`. Every registered command must be covered on Linux and Windows (`scripts/e2e-coverage.contract.test.ts`). Each test gets a fresh home and project folder and an environment built from scratch.
-  - Run locally: `pnpm db:up && pnpm build && pnpm --filter lintrules build && pnpm test:e2e`. The e2e setup creates, migrates and seeds its own database in the Docker Postgres on port 5433, then drops it.
+  - Run locally: `pnpm db:up && pnpm build && pnpm --filter lintrules build && pnpm test:e2e`. The e2e setup creates and migrates its own database in the Docker Postgres on port 5433, then drops it. Nothing is seeded: rules are planted from `e2e/_utils/git-fixture-server.ts`, which answers like the GitHub API from local git repos (tests push commits with `ctx().push`). One smoke test plants `E2E_GITHUB_REPO` from real GitHub and skips unless the `GITHUB_APP_*` variables are set.
 - Web: `pnpm test:web` runs Playwright against `next start`.
 - Everything: `doppler run --project lintrules --config dev -- pnpm verify` starts Postgres, migrates a fresh database and runs lint, typecheck, unit tests with the database, build, rule fixtures, CLI e2e and web e2e. Paste its summary in the PR body.
 

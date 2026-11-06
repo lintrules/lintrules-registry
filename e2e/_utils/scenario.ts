@@ -1,9 +1,11 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, inject } from "vitest";
 import type { E2eHeader } from "./header";
+import { pushRepo, type Push } from "./fixture-repos";
 import { CLI_BIN, FIXTURE_REGISTRY } from "./paths";
 
 const WINDOWS_SYSTEM_ENV = ["SystemRoot", "windir", "ComSpec", "PATHEXT", "TEMP", "TMP", "SystemDrive", "ProgramData"];
@@ -30,9 +32,29 @@ const setUp = () => {
   const project = join(home, "project with spaces");
   mkdirSync(project);
   writeFileSync(join(project, "package.json"), JSON.stringify({ name: "e2e-project", private: true }));
+  const cli = (args: readonly string[], opts: { env?: Readonly<Record<string, string>> }) => ({
+    cwd: project,
+    env: envFor(home, opts.env ?? {}),
+    windowsHide: true,
+    args: [CLI_BIN, ...args],
+  });
   return {
     home,
     project,
+    // A GitHub owner no other test uses, so each test plants into repos the registry has never seen.
+    owner: `e2e-${randomBytes(4).toString("hex")}`,
+    push: (owner: string, repo: string, body: Push) => pushRepo(inject("githubApiUrl"), owner, repo, body),
+    // Runs the CLI without blocking, for commands that must overlap.
+    lintrulesAsync: (args: readonly string[], opts: { env?: Readonly<Record<string, string>> } = {}) =>
+      new Promise<{ code: number | null; stdout: string; stderr: string }>((resolveRun) => {
+        const { args: argv, ...rest } = cli(args, opts);
+        const child = spawn(process.execPath, argv, rest);
+        const chunks = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
+        child.stdout.on("data", (c: Buffer) => chunks.stdout.push(c));
+        child.stderr.on("data", (c: Buffer) => chunks.stderr.push(c));
+        child.stdin.end();
+        child.on("close", (code) => resolveRun({ code, stdout: Buffer.concat(chunks.stdout).toString("utf8"), stderr: Buffer.concat(chunks.stderr).toString("utf8") }));
+      }),
     lintrules: (args: readonly string[], opts: { input?: string; env?: Readonly<Record<string, string>> } = {}) => {
       const r = spawnSync(process.execPath, [CLI_BIN, ...args], {
         cwd: project,

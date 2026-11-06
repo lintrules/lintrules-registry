@@ -89,6 +89,10 @@ const pipeline: readonly [string, () => Promise<{ ok: boolean; detail: string }>
       return { ok: drift.ok, detail: drift.ok ? `${database.name}, no schema drift` : `schema drift: ${drift.detail}` };
     },
   ],
+  [
+    "GitHub App",
+    () => pnpm(["github:check"], (output) => /installation token: (.*)|(GITHUB_APP_\* not set)/.exec(plain(output))?.slice(1).find(Boolean) ?? ""),
+  ],
   ["Lint", () => pnpm(["lint"], () => "0 problems")],
   ["Typecheck", () => pnpm(["typecheck"], () => "registry and CLI")],
   [
