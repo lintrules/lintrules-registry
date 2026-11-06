@@ -1,15 +1,11 @@
 import type { PrismaClient } from "@prisma/client";
 import { getRuleFiles } from "../../../../blob/get-rule-files";
+import { byVersion } from "../../../../registry/by-version";
 import { dbFailure } from "../../../../registry/db-failure";
 import { ruleManifestSchema } from "../../../../registry/rule-manifest-schema";
 import { appError } from "../../../../result/app-error";
 import { fromPromise } from "../../../../result/from-promise";
 import { err, ok } from "../../../../result/result";
-
-const byVersion = (a: { version: string }, b: { version: string }) => {
-  const [x, y] = [a, b].map((v) => v.version.split(/[.-]/).slice(0, 3).map(Number));
-  return x![0]! - y![0]! || x![1]! - y![1]! || x![2]! - y![2]!;
-};
 
 // Only valid versions exist as far as the CLI is concerned; pending and rejected ones are never served.
 export const readPublishedRule = async (db: PrismaClient, owner: string, name: string, version: string | undefined) => {

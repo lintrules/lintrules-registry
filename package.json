@@ -23,6 +23,8 @@
     "db:reset": "tsx scripts/prisma.ts migrate reset --force --skip-seed --skip-generate",
     "db:migrate:check": "tsx scripts/check-migrate-drift.ts",
     "db:seed": "tsx scripts/seed-registry.ts",
+    "search:reindex": "tsx scripts/reindex-search.ts",
+    "search:check": "tsx scripts/reindex-search.ts --check",
     "verify": "tsx scripts/verify.ts",
     "verify:remote": "node -e \"console.log('pnpm verify:remote arrives in R6, with the staging deploy.')\""
   },
@@ -32,6 +34,7 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@tailwindcss/postcss": "^4.3.4",
     "@trpc/server": "^11.24.0",
+    "@turbopuffer/turbopuffer": "2.14.0",
     "@vercel/blob": "^2.8.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

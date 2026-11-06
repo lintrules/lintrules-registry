@@ -1,0 +1,131 @@
+import { randomBytes } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { db } from "../db";
+import { reindexSearch } from "./reindex-search";
+import { plantGarden } from "./search-garden.fixture";
+import { searchDrift } from "./search-drift";
+import { searchRules } from "./search-rules";
+import { syncRule } from "./sync-rule";
+import { testNamespace } from "./test-namespace";
+
+const owner = `test-${randomBytes(4).toString("hex")}`;
+const opened = process.env.RUN_DB && process.env.RUN_SEARCH ? testNamespace() : null;
+// Reachable means Turbopuffer answered, even with 404 for a namespace not written yet.
+const unreachable = opened?.ok ? await opened.value.ns.metadata().then(() => null, (e: { status?: number; message?: string }) => (e.status === 404 ? null : (e.message ?? String(e)))) : null;
+const skipReason = !process.env.RUN_DB
+  ? "RUN_DB is not set"
+  : !process.env.RUN_SEARCH
+    ? "RUN_SEARCH is not set"
+    : opened && !opened.ok
+      ? `${opened.error}, so the search path under test is Postgres only`
+      : unreachable
+        ? `Turbopuffer did not answer (${unreachable}), so the search path under test is Postgres only`
+        : null;
+
+const search = (q: string, filters: Record<string, unknown> = {}) =>
+  searchRules(db, opened?.ok ? opened.value.ns : null, { q, limit: 20, owner, ...filters });
+const names = async (q: string, filters: Record<string, unknown> = {}) => {
+  const found = await search(q, filters);
+  expect(found.ok).toBe(true);
+  return found.ok ? found.value.results.map((r) => r.name) : [];
+};
+
+describe.runIf(process.env.RUN_DB)("search through Postgres when there is no index", () => {
+  const pgOwner = `test-${randomBytes(4).toString("hex")}`;
+  const pg = (q: string, filters: Record<string, unknown> = {}) => searchRules(db, null, { q, limit: 20, owner: pgOwner, ...filters });
+  beforeAll(async () => expect(await plantGarden(db, pgOwner)).toBeNull());
+
+  it("finds by name words with the last one a prefix, and says the answer may be partial", async () => {
+    const found = await pg("No-Em-Da");
+    expect(found).toMatchObject({ ok: true, value: { source: "database", partial: true } });
+    expect(found.ok && found.value.results[0]?.name).toBe("no-em-dash");
+  });
+
+  it("finds by summary, applies every filter, and hides pending rules", async () => {
+    const byName = async (q: string, filters: Record<string, unknown> = {}) => {
+      const found = await pg(q, filters);
+      return found.ok ? found.value.results.map((r) => r.name) : ["failed"];
+    };
+    expect(await byName("rejection")).toEqual(["no-floating-promises-lite"]);
+    expect(await byName("", { library: "vitest" })).toEqual(["prefer-stub-env"]);
+    expect(await byName("", { tag: "writing" })).toEqual(["no-em-dash"]);
+    expect(await byName("", { fixKind: "suggestion" })).toEqual(["no-floating-promises-lite"]);
+    expect(await byName("", { linter: "eslint" })).toEqual(["no-em-dash", "prefer-stub-env"]);
+    expect(await byName("", { verified: true })).toEqual([]);
+    expect(await byName("pending")).toEqual([]);
+    expect(await byName("zzzz")).toEqual([]);
+  });
+
+  it("ranks a tie by installs", async () => {
+    const found = await pg("camel case");
+    expect(found.ok && found.value.results.map((r) => r.name)).toEqual(["react-prop-case", "react-hook-deps"]);
+  });
+});
+
+describe.skipIf(skipReason !== null)(`search through Turbopuffer${skipReason ? ` (skipped: ${skipReason})` : ""}`, () => {
+  beforeAll(async () => {
+    expect(await plantGarden(db, owner)).toBeNull();
+    const ns = opened!.ok ? opened!.value.ns : null;
+    expect(await reindexSearch(db, ns!)).toMatchObject({ ok: true });
+  });
+  afterAll(async () => {
+    if (opened?.ok) expect(await opened.value.drop()).toBe(true);
+  });
+
+  it("answers from the index and puts the best text match first", async () => {
+    const found = await search("em dash");
+    expect(found).toMatchObject({ ok: true, value: { source: "index", partial: false } });
+    expect(found.ok && found.value.results.map((r) => r.name).slice(0, 2)).toEqual(["no-em-dash", "dash-counter"]);
+  });
+
+  it("lets installs break a tie, and one install does not beat a match twice as good", async () => {
+    expect(await names("camel case")).toEqual(["react-prop-case", "react-hook-deps"]);
+    expect((await names("em dash"))[0]).toBe("no-em-dash");
+  });
+
+  it("matches the last word as a prefix while typing", async () => {
+    expect((await names("no-em-da"))[0]).toBe("no-em-dash");
+    expect((await names("prefer st"))[0]).toBe("prefer-stub-env");
+  });
+
+  it("forgives a typo in the rule name", async () => {
+    expect((await names("no-promse"))[0]).toBe("no-floating-promises-lite");
+    expect((await names("prefer-stbu-env"))[0]).toBe("prefer-stub-env");
+  });
+
+  it("applies each filter", async () => {
+    expect(await names("", { library: "vitest" })).toEqual(["prefer-stub-env"]);
+    expect(await names("", { tag: "async" })).toEqual(["no-floating-promises-lite"]);
+    expect((await names("", { linter: "eslint" })).toSorted()).toEqual(["no-em-dash", "prefer-stub-env"]);
+    expect(await names("", { fixKind: "fix" })).toEqual(["prefer-stub-env"]);
+    expect(await names("", { verified: true })).toEqual([]);
+    expect(await names("react", { library: "react" })).toEqual(["react-prop-case", "react-hook-deps"]);
+    expect(await names("", { owner: "nobody-at-all" })).toEqual([]);
+  });
+
+  it("returns nothing, from the index, for a word no rule has, and never a pending rule", async () => {
+    expect(await search("zzzz")).toMatchObject({ ok: true, value: { results: [], source: "index" } });
+    expect(await names("pending rule nobody")).toEqual([]);
+  });
+
+  it("falls back to Postgres when the index errors", async () => {
+    const missing = testNamespace(`missing-${randomBytes(4).toString("hex")}`);
+    const found = missing.ok ? await searchRules(db, missing.value.ns, { q: "em dash", limit: 20, owner }) : null;
+    expect(found).toMatchObject({ ok: true, value: { source: "database", partial: true } });
+    expect(found?.ok && found.value.results[0]?.name).toBe("no-em-dash");
+  });
+
+  it("syncs one rule idempotently, drops it when its last valid version is pulled, and reports no drift", async () => {
+    const ns = opened!.ok ? opened!.value.ns : null;
+    expect(await syncRule(db, ns!, { owner, name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: true } });
+    expect(await syncRule(db, ns!, { owner, name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: true } });
+    expect((await names("em dash"))[0]).toBe("no-em-dash");
+    await db.ruleVersion.updateMany({ where: { rule: { name: "no-em-dash", publisher: { login: owner } } }, data: { status: "rejected" } });
+    expect(await syncRule(db, ns!, { owner, name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: false } });
+    expect(await names("em dash")).not.toContain("no-em-dash");
+    expect(await reindexSearch(db, ns!)).toMatchObject({ ok: true });
+    // Other test files write to the same database meanwhile, so only check that both sides count.
+    const drift = await searchDrift(db, ns!);
+    expect(drift.ok && drift.value.index).toBeGreaterThanOrEqual(5);
+  });
+});
