@@ -7,7 +7,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "seed": "tsx scripts/seed-registry.ts",
     "contract:generate": "node node_modules/@trpc/openapi/dist/cli.mjs src/server/api/routers/cli/index.ts -e cliRouter -o packages/cli/contract/openapi.json --title 'lintrules cli' && node packages/cli/contract/check-spec.mjs && pnpm --filter lintrules contract:client",
     "lint": "pnpm lint:oxlint && pnpm lint:eslint",
     "lint:oxlint": "oxlint --report-unused-disable-directives",
@@ -16,13 +15,24 @@
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "test:web": "playwright test",
-    "lint-rules:test": "node packages/cli/dist/bin.js test --offline"
+    "lint-rules:test": "node packages/cli/dist/bin.js test --offline",
+    "postinstall": "prisma generate",
+    "prisma": "tsx scripts/prisma.ts",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "tsx scripts/prisma.ts migrate deploy",
+    "db:reset": "tsx scripts/prisma.ts migrate reset --force --skip-seed --skip-generate",
+    "db:migrate:check": "tsx scripts/check-migrate-drift.ts",
+    "db:seed": "tsx scripts/seed-registry.ts",
+    "verify": "tsx scripts/verify.ts",
+    "verify:remote": "node -e \"console.log('pnpm verify:remote arrives in R6, with the staging deploy.')\""
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "@radix-ui/react-slot": "^1.5.0",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@tailwindcss/postcss": "^4.3.4",
     "@trpc/server": "^11.24.0",
+    "@vercel/blob": "^2.8.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.70.0",
@@ -40,14 +50,24 @@
     "@lintrules/eslint-plugin": "link:../lintrules/packages/eslint-plugin",
     "@playwright/test": "^1.65.0",
     "@trpc/openapi": "11.24.0-alpha",
+    "@types/autocannon": "^7.12.7",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
+    "autocannon": "^8.0.0",
     "eslint": "^10.14.0",
     "oxlint": "^1.91.0",
+    "prisma": "^6.19.3",
     "tsx": "^4.22.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vitest": "^5.1.0"
   },
-  "packageManager": "pnpm@10.33.2"
+  "packageManager": "pnpm@10.33.2",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma"
+    ]
+  }
 }

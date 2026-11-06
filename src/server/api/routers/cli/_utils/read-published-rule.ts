@@ -1,49 +1,36 @@
-import { existsSync } from "node:fs";
-import { readdir, readFile } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
-import { z } from "zod";
+import type { PrismaClient } from "@prisma/client";
+import { getRuleFiles } from "../../../../blob/get-rule-files";
+import { dbFailure } from "../../../../registry/db-failure";
+import { ruleManifestSchema } from "../../../../registry/rule-manifest-schema";
 import { appError } from "../../../../result/app-error";
+import { fromPromise } from "../../../../result/from-promise";
 import { err, ok } from "../../../../result/result";
-import { parseJson } from "../../../../result/parse-json";
-import { registryDir } from "../../../../registry-dir";
-import { ruleHash } from "./rule-hash";
 
-const manifestSchema = z.object({
-  id: z.string(),
-  summary: z.string(),
-  guards: z.string(),
-  languages: z.array(z.string()),
-  linters: z.array(z.string()),
-  helpers: z.array(z.string()).default([]),
-  fixKind: z.enum(["fix", "suggestion", "none"]).default("none"),
-  license: z.string(),
-});
-
-const byVersion = (a: string, b: string) => {
-  const [x, y] = [a, b].map((v) => v.split(/[.-]/).slice(0, 3).map(Number));
+const byVersion = (a: { version: string }, b: { version: string }) => {
+  const [x, y] = [a, b].map((v) => v.version.split(/[.-]/).slice(0, 3).map(Number));
   return x![0]! - y![0]! || x![1]! - y![1]! || x![2]! - y![2]!;
 };
 
-const filesUnder = async (root: string) => {
-  const entries = await readdir(root, { recursive: true, withFileTypes: true });
-  const paths = entries.filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
-  return Promise.all(
-    paths.map(async (abs) => ({ path: relative(root, abs).split(sep).join("/"), content: await readFile(abs, "utf8") })),
+// Only valid versions exist as far as the CLI is concerned; pending and rejected ones are never served.
+export const readPublishedRule = async (db: PrismaClient, owner: string, name: string, version: string | undefined) => {
+  const found = await fromPromise(
+    db.rule.findFirst({
+      where: { name, publisher: { login: owner } },
+      select: { versions: { where: { status: "valid" }, select: { version: true, hash: true, manifest: true, blobKey: true } } },
+    }),
   );
-};
-
-export const readPublishedRule = async (owner: string, name: string, version: string | undefined) => {
-  const ruleDir = join(registryDir(), owner, name);
-  const versions = (existsSync(ruleDir) ? await readdir(ruleDir) : []).sort(byVersion);
-  const picked = version ?? versions.at(-1);
-  if (!picked || !versions.includes(picked)) {
-    const known = versions.length ? ` Published versions: ${versions.join(", ")}.` : "";
+  if (!found.ok) return err(dbFailure(`look up ${owner}/${name}`, found.error));
+  const versions = (found.value?.versions ?? []).toSorted(byVersion);
+  const picked = version ? versions.find((v) => v.version === version) : versions.at(-1);
+  if (!picked) {
+    const known = versions.length ? ` Published versions: ${versions.map((v) => v.version).join(", ")}.` : "";
     return err(appError("NotFound", `${owner}/${name}${version ? `@${version}` : ""} is not in the registry.${known}`));
   }
-  const files = await filesUnder(join(ruleDir, picked));
-  const manifestFile = files.find((f) => f.path === "lintrule.json");
-  const manifestJson = manifestFile ? parseJson(manifestFile.content) : null;
-  const manifest = manifestSchema.safeParse(manifestJson?.ok ? manifestJson.value : null);
-  if (!manifest.success) return err(appError("Internal", `${owner}/${name}@${picked} has an unreadable lintrule.json.`));
-  return ok({ owner, name, version: picked, hash: ruleHash(files), manifest: manifest.data, files });
+  const manifest = ruleManifestSchema.safeParse(picked.manifest);
+  if (!manifest.success) return err(appError("Internal", `${owner}/${name}@${picked.version} has an unreadable lintrule.json.`));
+  const files = await getRuleFiles(picked.blobKey);
+  if (!files.ok) return files;
+  // A tampered blob is withheld: the CLI checks the files against the recorded hash, so an empty list
+  // surfaces there as its own Integrity error and nothing is written.
+  return ok({ owner, name, version: picked.version, hash: picked.hash, manifest: manifest.data, files: [...(files.value ?? [])] });
 };

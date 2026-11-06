@@ -1,14 +1,16 @@
-import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { z } from "zod";
+import { resolve } from "node:path";
+import { db } from "../src/server/db";
+import { seedRegistry } from "../src/server/registry/seed-registry";
 
-// Publishes every rule folder under <source> as owner "lintrules" at its manifest version.
-const [source = "../lintrules/rules", target = process.env.LINTRULES_REGISTRY_DIR ?? "registry-data"] = process.argv.slice(2);
-
-for (const name of readdirSync(source)) {
-  const dir = join(source, name);
-  if (!existsSync(join(dir, "lintrule.json"))) continue;
-  const { version } = z.object({ version: z.string() }).parse(JSON.parse(readFileSync(join(dir, "lintrule.json"), "utf8")));
-  cpSync(dir, join(target, "lintrules", name, version), { recursive: true });
-  console.log(`published lintrules/${name}@${version}`);
+// Seeds every <owner>/<name>/<version>/ folder under the given root (the e2e fixtures by default) as valid.
+const root = resolve(process.argv[2] ?? "e2e/fixtures/registry");
+const seeded = await seedRegistry(db, root);
+await db.$disconnect();
+if (seeded.ok) {
+  const { inserted, versions, rules } = seeded.value;
+  const kept = versions - inserted;
+  console.log(`seeded ${inserted} versions across ${rules} rules${kept ? ` (${kept} already there)` : ""}`);
+} else {
+  console.error(`seed failed: ${seeded.error.message}`, seeded.error.cause ?? "");
+  process.exitCode = 1;
 }

@@ -17,6 +17,17 @@ jobs:
       matrix:
         task: [lint, typecheck, test]
     runs-on: ubuntu-latest
+    services:
+      # The same Postgres 17 and port as docker-compose.yml, so src/env.ts's default URL reaches it.
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lintrules
+        ports:
+          - 5433:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -27,9 +38,12 @@ jobs:
         run: pnpm --filter lintrules build
       - run: pnpm ${{ matrix.task }}
         if: matrix.task != 'test'
-      - name: Unit and contract tests
+      - name: Migrate the database and check it matches schema.prisma
         if: matrix.task == 'test'
-        run: pnpm test && pnpm --filter lintrules test && pnpm lint-rules:test
+        run: pnpm db:migrate && pnpm db:migrate:check
+      - name: Unit, database and contract tests
+        if: matrix.task == 'test'
+        run: RUN_DB=1 pnpm test && pnpm --filter lintrules test && pnpm lint-rules:test
       - name: CLI contract is up to date
         if: matrix.task == 'typecheck'
         run: |
