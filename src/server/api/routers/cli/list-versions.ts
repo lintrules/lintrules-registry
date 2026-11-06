@@ -9,7 +9,7 @@ export const listVersions = publicProcedure
   .input(listVersionsSchema.input)
   .output(listVersionsSchema.output)
   .query(async ({ ctx, input }) => {
-    const found = await findValidVersions(ctx.db, input.owner, input.name);
+    const found = await findValidVersions(ctx.db, input);
     return orTRPCError(
       found.ok
         ? ok({ versions: found.value.versions.map((v) => ({ version: v.version, hash: v.hash, publishedAt: v.createdAt.toISOString() })) })

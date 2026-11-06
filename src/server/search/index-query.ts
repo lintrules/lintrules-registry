@@ -5,7 +5,7 @@ type Input = z.output<typeof searchInputSchema>;
 
 // Text matches fetched for re-ranking by installs; the rest of a search is filters.
 const CANDIDATES = 100;
-const ATTRIBUTES = ["ref", "slug", "summary", "owner", "verified", "installs", "fix_kind", "linters", "tags", "libraries"];
+const ATTRIBUTES = ["ref", "slug", "summary", "owner", "repo", "verified", "installs", "fix_kind", "linters", "tags", "libraries"];
 // Turbopuffer allows one edit from 6 characters and two from 9; shorter queries must match exactly.
 const TYPO_TOLERANCE = [
   { min_query_chars: 6, distance: 1 },

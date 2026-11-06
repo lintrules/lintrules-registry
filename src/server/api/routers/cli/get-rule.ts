@@ -6,4 +6,4 @@ import { getRuleSchema } from "./get-rule.schema";
 export const getRule = publicProcedure
   .input(getRuleSchema.input)
   .output(getRuleSchema.output)
-  .query(async ({ ctx, input }) => orTRPCError(await readRuleInfo(ctx.db, input.owner, input.name, input.version)));
+  .query(async ({ ctx, input }) => orTRPCError(await readRuleInfo(ctx.db, input)));

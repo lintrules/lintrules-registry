@@ -1,13 +1,15 @@
 import { z } from "zod";
+import { repoRefSchema } from "./_utils/repo-ref-schema";
 
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase letters, digits and dashes");
 const semver = z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "use a semver version such as 1.2.0");
 
 export const getRuleSchema = {
-  input: z.object({ owner: slug, name: slug, version: semver.optional() }),
+  input: z.object({ owner: repoRefSchema.owner, repo: repoRefSchema.repo, rule: slug, version: semver.optional() }),
   output: z.object({
     owner: z.string(),
-    name: z.string(),
+    repo: z.string(),
+    rule: z.string(),
     version: z.string(),
     hash: z.string(),
     publishedAt: z.string(),

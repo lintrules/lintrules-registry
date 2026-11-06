@@ -22,13 +22,14 @@
     "db:migrate": "tsx scripts/prisma.ts migrate deploy",
     "db:reset": "tsx scripts/prisma.ts migrate reset --force --skip-seed --skip-generate",
     "db:migrate:check": "tsx scripts/check-migrate-drift.ts",
-    "db:seed": "tsx scripts/seed-registry.ts",
     "search:reindex": "tsx scripts/reindex-search.ts",
     "search:check": "tsx scripts/reindex-search.ts --check",
+    "github:check": "tsx scripts/check-github-app.ts",
     "verify": "tsx scripts/verify.ts",
     "verify:remote": "node -e \"console.log('pnpm verify:remote arrives in R6, with the staging deploy.')\""
   },
   "dependencies": {
+    "@lintrules/validator": "link:../lintrules/packages/validator",
     "@prisma/client": "^6.19.3",
     "@radix-ui/react-slot": "^1.5.0",
     "@radix-ui/react-tooltip": "^1.4.1",

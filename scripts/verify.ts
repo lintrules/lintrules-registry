@@ -52,7 +52,7 @@ const run = (command: string, args: readonly string[], extraEnv: Record<string, 
   });
 
 const plain = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, "");
-const vitestCount = (output: string) => /Tests\s+(\d+ passed[^\n]*)/.exec(plain(output))?.[1]?.trim() ?? "no count";
+const vitestCount = (output: string) => /Tests\s+(\d+ passed[^\n]*)/.exec(plain(output))?.[1]?.trim().replaceAll(" | ", ", ") ?? "no count";
 const playwrightCount = (output: string) => /(\d+ passed)/.exec(plain(output))?.[1] ?? "no count";
 
 const step = async (name: string, body: () => Promise<{ ok: boolean; detail: string }>) => {
@@ -112,6 +112,10 @@ const pipeline: readonly [string, () => Promise<{ ok: boolean; detail: string }>
       const drift = await pnpm(["db:migrate:check"]);
       return { ok: drift.ok, detail: drift.ok ? `${database.name}, no schema drift` : `schema drift: ${drift.detail}` };
     },
+  ],
+  [
+    "GitHub App",
+    () => pnpm(["github:check"], (output) => /installation token: (.*)|(GITHUB_APP_\* not set)/.exec(plain(output))?.slice(1).find(Boolean) ?? ""),
   ],
   ["Lint", () => pnpm(["lint"], () => "0 problems")],
   ["Typecheck", () => pnpm(["typecheck"], () => "registry and CLI")],

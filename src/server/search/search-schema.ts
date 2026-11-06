@@ -11,6 +11,7 @@ export const searchSchema = {
   libraries: { type: "[]string", full_text_search: words, filterable: true },
   linters: { type: "[]string", full_text_search: words, filterable: true },
   owner: { type: "string", filterable: true },
+  repo: { type: "string", filterable: true },
   verified: { type: "bool", filterable: true },
   fix_kind: { type: "string", filterable: true },
   installs: { type: "uint", filterable: true },

@@ -24,7 +24,7 @@ const search = searchOptions.handle(async ({ words, json, limit, verified, ...fi
     out.hint("try fewer or shorter words, or filter with --library, --tag or --linter");
     return ok(undefined);
   }
-  const rows = results.map((r) => [`${r.owner}/${r.name}`, String(r.installs), r.verified ? "verified" : "-", r.summary]);
+  const rows = results.map((r) => [`${r.owner}/${r.repo}/${r.name}`, String(r.installs), r.verified ? "verified" : "-", r.summary]);
   if (!out.isTty()) {
     for (const r of rows) out.data(r.join("\t"));
     return ok(undefined);

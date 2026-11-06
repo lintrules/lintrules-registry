@@ -29,84 +29,146 @@
                             "owner": {
                               "type": "string"
                             },
-                            "name": {
+                            "repo": {
                               "type": "string"
                             },
-                            "version": {
+                            "sha": {
                               "type": "string"
                             },
-                            "hash": {
-                              "type": "string"
+                            "indexed": {
+                              "type": "boolean"
                             },
-                            "manifest": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "summary": {
-                                  "type": "string"
-                                },
-                                "guards": {
-                                  "type": "string"
-                                },
-                                "languages": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string"
-                                  }
-                                },
-                                "linters": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string"
-                                  }
-                                },
-                                "helpers": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "string"
-                                  }
-                                },
-                                "fixKind": {
-                                  "type": "string",
-                                  "enum": [
-                                    "fix",
-                                    "suggestion",
-                                    "none"
-                                  ]
-                                },
-                                "license": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "summary",
-                                "guards",
-                                "languages",
-                                "linters",
-                                "helpers",
-                                "fixKind",
-                                "license"
-                              ],
-                              "additionalProperties": false
-                            },
-                            "files": {
+                            "rules": {
                               "type": "array",
                               "items": {
                                 "type": "object",
                                 "properties": {
-                                  "path": {
+                                  "name": {
                                     "type": "string"
                                   },
-                                  "content": {
+                                  "version": {
                                     "type": "string"
+                                  },
+                                  "hash": {
+                                    "type": "string"
+                                  },
+                                  "manifest": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "summary": {
+                                        "type": "string"
+                                      },
+                                      "guards": {
+                                        "type": "string"
+                                      },
+                                      "languages": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "linters": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "helpers": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "fixKind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "fix",
+                                          "suggestion",
+                                          "none"
+                                        ]
+                                      },
+                                      "license": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "summary",
+                                      "guards",
+                                      "languages",
+                                      "linters",
+                                      "helpers",
+                                      "fixKind",
+                                      "license"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "files": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "path": {
+                                          "type": "string"
+                                        },
+                                        "content": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "path",
+                                        "content"
+                                      ],
+                                      "additionalProperties": false
+                                    }
                                   }
                                 },
                                 "required": [
-                                  "path",
-                                  "content"
+                                  "name",
+                                  "version",
+                                  "hash",
+                                  "manifest",
+                                  "files"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "rejected": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "rule": {
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "valid",
+                                      "rejected"
+                                    ]
+                                  },
+                                  "problems": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "rule",
+                                  "version",
+                                  "status",
+                                  "problems"
                                 ],
                                 "additionalProperties": false
                               }
@@ -114,11 +176,11 @@
                           },
                           "required": [
                             "owner",
-                            "name",
-                            "version",
-                            "hash",
-                            "manifest",
-                            "files"
+                            "repo",
+                            "sha",
+                            "indexed",
+                            "rules",
+                            "rejected"
                           ],
                           "additionalProperties": false
                         }
@@ -153,16 +215,22 @@
                     "owner": {
                       "type": "string"
                     },
-                    "name": {
+                    "repo": {
+                      "type": "string"
+                    },
+                    "rule": {
                       "type": "string"
                     },
                     "version": {
+                      "type": "string"
+                    },
+                    "sha": {
                       "type": "string"
                     }
                   },
                   "required": [
                     "owner",
-                    "name"
+                    "repo"
                   ],
                   "additionalProperties": false
                 }
@@ -170,6 +238,131 @@
             }
           }
         ]
+      }
+    },
+    "/indexRule": {
+      "post": {
+        "operationId": "indexRule",
+        "tags": [
+          "indexRule"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "owner": {
+                              "type": "string"
+                            },
+                            "repo": {
+                              "type": "string"
+                            },
+                            "sha": {
+                              "type": "string"
+                            },
+                            "indexedNow": {
+                              "type": "boolean"
+                            },
+                            "results": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "rule": {
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "valid",
+                                      "rejected"
+                                    ]
+                                  },
+                                  "problems": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "rule",
+                                  "version",
+                                  "status",
+                                  "problems"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "owner",
+                            "repo",
+                            "sha",
+                            "indexedNow",
+                            "results"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "owner": {
+                    "type": "string"
+                  },
+                  "repo": {
+                    "type": "string"
+                  },
+                  "sha": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "owner",
+                  "repo",
+                  "sha"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
       }
     },
     "/searchRules": {
@@ -198,6 +391,9 @@
                                 "type": "object",
                                 "properties": {
                                   "owner": {
+                                    "type": "string"
+                                  },
+                                  "repo": {
                                     "type": "string"
                                   },
                                   "name": {
@@ -241,6 +437,7 @@
                                 },
                                 "required": [
                                   "owner",
+                                  "repo",
                                   "name",
                                   "summary",
                                   "verified",
@@ -360,7 +557,10 @@
                             "owner": {
                               "type": "string"
                             },
-                            "name": {
+                            "repo": {
+                              "type": "string"
+                            },
+                            "rule": {
                               "type": "string"
                             },
                             "version": {
@@ -470,7 +670,8 @@
                           },
                           "required": [
                             "owner",
-                            "name",
+                            "repo",
+                            "rule",
                             "version",
                             "hash",
                             "publishedAt",
@@ -513,7 +714,10 @@
                     "owner": {
                       "type": "string"
                     },
-                    "name": {
+                    "repo": {
+                      "type": "string"
+                    },
+                    "rule": {
                       "type": "string"
                     },
                     "version": {
@@ -522,7 +726,8 @@
                   },
                   "required": [
                     "owner",
-                    "name"
+                    "repo",
+                    "rule"
                   ],
                   "additionalProperties": false
                 }
@@ -612,13 +817,17 @@
                     "owner": {
                       "type": "string"
                     },
-                    "name": {
+                    "repo": {
+                      "type": "string"
+                    },
+                    "rule": {
                       "type": "string"
                     }
                   },
                   "required": [
                     "owner",
-                    "name"
+                    "repo",
+                    "rule"
                   ],
                   "additionalProperties": false
                 }

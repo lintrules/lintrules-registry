@@ -24,6 +24,7 @@ const rowSchema = z.object({
   slug: z.string(),
   summary: z.string(),
   owner: z.string(),
+  repo: z.string(),
   verified: z.boolean(),
   installs: z.number(),
   fix_kind: z.enum(["fix", "suggestion", "none"]),
@@ -51,6 +52,7 @@ const searchIndex = async (ns: Namespace, query: string, input: Input) => {
     score: r.score,
     hit: {
       owner: r.owner,
+      repo: r.repo,
       name: r.slug,
       summary: r.summary,
       verified: r.verified,

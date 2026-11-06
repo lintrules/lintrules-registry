@@ -59,6 +59,10 @@ jobs:
         env:
           TURBOPUFFER_API_KEY: ${{ steps.setup.outputs.turbopuffer-api-key }}
           TURBOPUFFER_REGION: ${{ steps.setup.outputs.turbopuffer-region }}
+          E2E_GITHUB_REPO: ${{ steps.setup.outputs.e2e-github-repo }}
+          GITHUB_APP_ID: ${{ steps.setup.outputs.github-app-id }}
+          GITHUB_APP_PRIVATE_KEY: ${{ steps.setup.outputs.github-app-private-key }}
+          GITHUB_APP_INSTALLATION_ID: ${{ steps.setup.outputs.github-app-installation-id }}
       - name: Install Chromium for the web tests
         run: pnpm exec playwright install --with-deps chromium
       - name: Run the web e2e tests against next start

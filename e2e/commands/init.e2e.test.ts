@@ -29,7 +29,7 @@ cliScenario(e2e, "init", (ctx) => {
 
   test("keeps an existing lock file", () => {
     expect(ctx().lintrules(["init"]).code).toBe(0);
-    expect(ctx().lintrules(["add", "lintrules/no-em-dash", "--yes"]).code).toBe(0);
+    expect(ctx().lintrules(["add", "lintrules/lintrules/no-em-dash", "--yes"]).code).toBe(0);
     const before = ctx().read("lintrules.lock");
     expect(ctx().lintrules(["init"]).code).toBe(0);
     expect(ctx().read("lintrules.lock")).toBe(before);

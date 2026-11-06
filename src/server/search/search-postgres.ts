@@ -39,11 +39,12 @@ export const searchPostgres = async (db: PrismaClient, query: string, filters: F
   const found = await listedRules(db, { where: { AND: [...text, ...filterWhere(filters)] }, take: CANDIDATES, orderBy: [{ installs: "desc" }] });
   if (!found.ok) return found;
   const hits = found.value.rules.map((r) => ({
-    ref: `${r.owner}/${r.name}`,
+    ref: `${r.owner}/${r.repo}/${r.name}`,
     installs: r.installs,
     score: words.length ? (matches(r.name, words) ? 3 : 0) + (matches(r.manifest.summary, words) ? 1 : 0) || 1 : 1,
     hit: {
       owner: r.owner,
+      repo: r.repo,
       name: r.name,
       summary: r.manifest.summary,
       verified: r.verified,

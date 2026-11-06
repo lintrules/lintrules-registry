@@ -11,7 +11,8 @@ export const e2e = {
 
 cliScenario(e2e, "list", (ctx) => {
   test("reports each rule as ok, modified, or missing", () => {
-    expect(ctx().lintrules(["add", "lintrules/no-em-dash", "lintrules/prefer-stub-env", "--yes"]).code).toBe(0);
+    const added = ctx().lintrules(["add", "lintrules/lintrules/no-em-dash", "lintrules/lintrules/prefer-stub-env", "--yes"]);
+    expect(added.code, added.stderr).toBe(0);
     ctx().write("lint-rules/no-em-dash/rule.yml", "rule:\n  kind: comment\n");
     rmSync(ctx().path("lint-rules", "prefer-stub-env"), { recursive: true });
     const r = ctx().lintrules(["list", "--json"]);
@@ -21,7 +22,7 @@ cliScenario(e2e, "list", (ctx) => {
       ["prefer-stub-env", "missing"],
     ]);
     const human = ctx().lintrules(["list"]);
-    expect(human.stderr).toContain("warning: no-em-dash@1.1.0  lintrules/no-em-dash  (files changed since install)");
+    expect(human.stderr).toContain("warning: no-em-dash@1.1.0  lintrules/lintrules/no-em-dash  (files changed since install)");
   });
 
   test("says when nothing is installed", () => {

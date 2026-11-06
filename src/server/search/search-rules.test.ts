@@ -117,11 +117,11 @@ describe.skipIf(skipReason !== null)(`search through Turbopuffer${skipReason ? `
 
   it("syncs one rule idempotently, drops it when its last valid version is pulled, and reports no drift", async () => {
     const ns = opened!.ok ? opened!.value.ns : null;
-    expect(await syncRule(db, ns!, { owner, name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: true } });
-    expect(await syncRule(db, ns!, { owner, name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: true } });
+    expect(await syncRule(db, ns!, { owner, repo: "garden", name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: true } });
+    expect(await syncRule(db, ns!, { owner, repo: "garden", name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: true } });
     expect((await names("em dash"))[0]).toBe("no-em-dash");
     await db.ruleVersion.updateMany({ where: { rule: { name: "no-em-dash", publisher: { login: owner } } }, data: { status: "rejected" } });
-    expect(await syncRule(db, ns!, { owner, name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: false } });
+    expect(await syncRule(db, ns!, { owner, repo: "garden", name: "no-em-dash" })).toMatchObject({ ok: true, value: { listed: false } });
     expect(await names("em dash")).not.toContain("no-em-dash");
     expect(await reindexSearch(db, ns!)).toMatchObject({ ok: true });
     // Other test files write to the same database meanwhile, so only check that both sides count.

@@ -45,7 +45,7 @@ export const plantGarden = async (db: PrismaClient, owner: string) => {
       { path: "lintrule.json", content: JSON.stringify(manifest) },
       { path: "rule.yml", content: `rule:\n  pattern: ${owner.replaceAll("-", "_")}_${p.name.replaceAll("-", "_")}\n` },
     ];
-    const published = await publishVersion(db, { owner, name: p.name, version: "1.0.0", status: p.status ?? "valid", files });
+    const published = await publishVersion(db, { owner, repo: "garden", name: p.name, version: "1.0.0", status: p.status ?? "valid", files });
     if (!published.ok) failures.push(published.error.message);
     const counted = p.installs
       ? await fromPromise(db.rule.updateMany({ where: { name: p.name, publisher: { login: owner } }, data: { installs: p.installs } }))

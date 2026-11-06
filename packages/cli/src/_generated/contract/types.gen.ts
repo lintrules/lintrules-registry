@@ -18,8 +18,10 @@ export type ResolveRuleData = {
     query: {
         input: {
             owner: string;
-            name: string;
+            repo: string;
+            rule?: string;
             version?: string;
+            sha?: string;
         };
     };
     url: '/resolveRule';
@@ -54,22 +56,33 @@ export type ResolveRuleResponses = {
         result: {
             data: {
                 owner: string;
-                name: string;
-                version: string;
-                hash: string;
-                manifest: {
-                    id: string;
-                    summary: string;
-                    guards: string;
-                    languages: Array<string>;
-                    linters: Array<string>;
-                    helpers: Array<string>;
-                    fixKind: 'fix' | 'suggestion' | 'none';
-                    license: string;
-                };
-                files: Array<{
-                    path: string;
-                    content: string;
+                repo: string;
+                sha: string;
+                indexed: boolean;
+                rules: Array<{
+                    name: string;
+                    version: string;
+                    hash: string;
+                    manifest: {
+                        id: string;
+                        summary: string;
+                        guards: string;
+                        languages: Array<string>;
+                        linters: Array<string>;
+                        helpers: Array<string>;
+                        fixKind: 'fix' | 'suggestion' | 'none';
+                        license: string;
+                    };
+                    files: Array<{
+                        path: string;
+                        content: string;
+                    }>;
+                }>;
+                rejected: Array<{
+                    rule: string;
+                    version: string | null;
+                    status: 'valid' | 'rejected';
+                    problems: Array<string>;
                 }>;
             };
         };
@@ -77,6 +90,62 @@ export type ResolveRuleResponses = {
 };
 
 export type ResolveRuleResponse = ResolveRuleResponses[keyof ResolveRuleResponses];
+
+export type IndexRuleData = {
+    body: {
+        owner: string;
+        repo: string;
+        sha: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/indexRule';
+};
+
+export type IndexRuleErrors = {
+    /**
+     * Error response
+     */
+    default: {
+        error: {
+            data: {
+                appError: Omit | null;
+                code: 'PARSE_ERROR' | 'BAD_REQUEST' | 'INTERNAL_SERVER_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT' | 'UNAUTHORIZED' | 'PAYMENT_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_SUPPORTED' | 'TIMEOUT' | 'CONFLICT' | 'PRECONDITION_FAILED' | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UNPROCESSABLE_CONTENT' | 'PRECONDITION_REQUIRED' | 'TOO_MANY_REQUESTS' | 'CLIENT_CLOSED_REQUEST';
+                httpStatus: number;
+                path?: string;
+                stack?: string;
+            };
+            message: string;
+            code: -32700 | -32600 | -32603 | -32001 | -32002 | -32003 | -32004 | -32005 | -32008 | -32009 | -32012 | -32013 | -32015 | -32022 | -32028 | -32029 | -32099;
+        };
+    };
+};
+
+export type IndexRuleError = IndexRuleErrors[keyof IndexRuleErrors];
+
+export type IndexRuleResponses = {
+    /**
+     * Successful response
+     */
+    200: {
+        result: {
+            data: {
+                owner: string;
+                repo: string;
+                sha: string;
+                indexedNow: boolean;
+                results: Array<{
+                    rule: string;
+                    version: string | null;
+                    status: 'valid' | 'rejected';
+                    problems: Array<string>;
+                }>;
+            };
+        };
+    };
+};
+
+export type IndexRuleResponse = IndexRuleResponses[keyof IndexRuleResponses];
 
 export type SearchRulesData = {
     body?: never;
@@ -126,6 +195,7 @@ export type SearchRulesResponses = {
             data: {
                 results: Array<{
                     owner: string;
+                    repo: string;
                     name: string;
                     summary: string;
                     verified: boolean;
@@ -150,7 +220,8 @@ export type GetRuleData = {
     query: {
         input: {
             owner: string;
-            name: string;
+            repo: string;
+            rule: string;
             version?: string;
         };
     };
@@ -186,7 +257,8 @@ export type GetRuleResponses = {
         result: {
             data: {
                 owner: string;
-                name: string;
+                repo: string;
+                rule: string;
                 version: string;
                 hash: string;
                 publishedAt: string;
@@ -221,7 +293,8 @@ export type ListVersionsData = {
     query: {
         input: {
             owner: string;
-            name: string;
+            repo: string;
+            rule: string;
         };
     };
     url: '/listVersions';

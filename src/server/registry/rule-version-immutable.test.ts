@@ -6,10 +6,10 @@ import { testRuleFiles } from "./test-rule-files.fixture";
 
 describe.runIf(process.env.RUN_DB)("a valid RuleVersion is immutable", () => {
   const owner = `test-${randomBytes(4).toString("hex")}`;
-  const where = () => ({ version: "1.0.0", rule: { name: "frozen", publisher: { login: owner } } });
+  const where = () => ({ version: "1.0.0", rule: { name: "frozen", repo: "rules", publisher: { login: owner } } });
 
   beforeAll(async () => {
-    const published = await publishVersion(db, { owner, name: "frozen", version: "1.0.0", status: "valid", files: testRuleFiles(owner, "frozen", "1.0.0") });
+    const published = await publishVersion(db, { owner, repo: "rules", name: "frozen", version: "1.0.0", status: "valid", files: testRuleFiles(owner, "frozen", "1.0.0") });
     expect(published.ok).toBe(true);
   });
 

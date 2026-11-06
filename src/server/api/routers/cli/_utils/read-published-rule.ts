@@ -1,32 +1,27 @@
 import type { PrismaClient } from "@prisma/client";
 import { getRuleFiles } from "../../../../blob/get-rule-files";
-import { byVersion } from "../../../../registry/by-version";
 import { dbFailure } from "../../../../registry/db-failure";
 import { ruleManifestSchema } from "../../../../registry/rule-manifest-schema";
 import { appError } from "../../../../result/app-error";
 import { fromPromise } from "../../../../result/from-promise";
 import { err, ok } from "../../../../result/result";
 
-// Only valid versions exist as far as the CLI is concerned; pending and rejected ones are never served.
-export const readPublishedRule = async (db: PrismaClient, owner: string, name: string, version: string | undefined) => {
+// One valid version with its files, or null. Pending and rejected versions are never served.
+export const readPublishedRule = async (db: PrismaClient, ref: { owner: string; repo: string; name: string; version: string }) => {
+  const id = `${ref.owner}/${ref.repo}/${ref.name}@${ref.version}`;
   const found = await fromPromise(
-    db.rule.findFirst({
-      where: { name, publisher: { login: owner } },
-      select: { versions: { where: { status: "valid" }, select: { version: true, hash: true, manifest: true, blobKey: true } } },
+    db.ruleVersion.findFirst({
+      where: { version: ref.version, status: "valid", rule: { name: ref.name, repo: ref.repo, publisher: { login: ref.owner } } },
+      select: { version: true, hash: true, manifest: true, blobKey: true },
     }),
   );
-  if (!found.ok) return err(dbFailure(`look up ${owner}/${name}`, found.error));
-  const versions = (found.value?.versions ?? []).toSorted(byVersion);
-  const picked = version ? versions.find((v) => v.version === version) : versions.at(-1);
-  if (!picked) {
-    const known = versions.length ? ` Published versions: ${versions.map((v) => v.version).join(", ")}.` : "";
-    return err(appError("NotFound", `${owner}/${name}${version ? `@${version}` : ""} is not in the registry.${known}`));
-  }
-  const manifest = ruleManifestSchema.safeParse(picked.manifest);
-  if (!manifest.success) return err(appError("Internal", `${owner}/${name}@${picked.version} has an unreadable lintrule.json.`));
-  const files = await getRuleFiles(picked.blobKey);
+  if (!found.ok) return err(dbFailure(`look up ${id}`, found.error));
+  if (!found.value) return ok(null);
+  const manifest = ruleManifestSchema.safeParse(found.value.manifest);
+  if (!manifest.success) return err(appError("Internal", `${id} has an unreadable lintrule.json.`));
+  const files = await getRuleFiles(found.value.blobKey);
   if (!files.ok) return files;
   // A tampered blob is withheld: the CLI checks the files against the recorded hash, so an empty list
   // surfaces there as its own Integrity error and nothing is written.
-  return ok({ owner, name, version: picked.version, hash: picked.hash, manifest: manifest.data, files: [...(files.value ?? [])] });
+  return ok({ name: ref.name, version: found.value.version, hash: found.value.hash, manifest: manifest.data, files: [...(files.value ?? [])] });
 };

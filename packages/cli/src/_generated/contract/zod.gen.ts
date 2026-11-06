@@ -17,8 +17,10 @@ export const zOmit = z.object({
 export const zResolveRuleQuery = z.object({
     input: z.object({
         owner: z.string(),
-        name: z.string(),
-        version: z.string().optional()
+        repo: z.string(),
+        rule: z.string().optional(),
+        version: z.string().optional(),
+        sha: z.string().optional()
     })
 });
 
@@ -29,26 +31,63 @@ export const zResolveRuleResponse = z.object({
     result: z.object({
         data: z.object({
             owner: z.string(),
-            name: z.string(),
-            version: z.string(),
-            hash: z.string(),
-            manifest: z.object({
-                id: z.string(),
-                summary: z.string(),
-                guards: z.string(),
-                languages: z.array(z.string()),
-                linters: z.array(z.string()),
-                helpers: z.array(z.string()),
-                fixKind: z.enum([
-                    'fix',
-                    'suggestion',
-                    'none'
-                ]),
-                license: z.string()
-            }),
-            files: z.array(z.object({
-                path: z.string(),
-                content: z.string()
+            repo: z.string(),
+            sha: z.string(),
+            indexed: z.boolean(),
+            rules: z.array(z.object({
+                name: z.string(),
+                version: z.string(),
+                hash: z.string(),
+                manifest: z.object({
+                    id: z.string(),
+                    summary: z.string(),
+                    guards: z.string(),
+                    languages: z.array(z.string()),
+                    linters: z.array(z.string()),
+                    helpers: z.array(z.string()),
+                    fixKind: z.enum([
+                        'fix',
+                        'suggestion',
+                        'none'
+                    ]),
+                    license: z.string()
+                }),
+                files: z.array(z.object({
+                    path: z.string(),
+                    content: z.string()
+                }))
+            })),
+            rejected: z.array(z.object({
+                rule: z.string(),
+                version: z.string().nullable(),
+                status: z.enum(['valid', 'rejected']),
+                problems: z.array(z.string())
+            }))
+        })
+    })
+});
+
+export const zIndexRuleBody = z.object({
+    owner: z.string(),
+    repo: z.string(),
+    sha: z.string()
+});
+
+/**
+ * Successful response
+ */
+export const zIndexRuleResponse = z.object({
+    result: z.object({
+        data: z.object({
+            owner: z.string(),
+            repo: z.string(),
+            sha: z.string(),
+            indexedNow: z.boolean(),
+            results: z.array(z.object({
+                rule: z.string(),
+                version: z.string().nullable(),
+                status: z.enum(['valid', 'rejected']),
+                problems: z.array(z.string())
             }))
         })
     })
@@ -79,6 +118,7 @@ export const zSearchRulesResponse = z.object({
         data: z.object({
             results: z.array(z.object({
                 owner: z.string(),
+                repo: z.string(),
                 name: z.string(),
                 summary: z.string(),
                 verified: z.boolean(),
@@ -101,7 +141,8 @@ export const zSearchRulesResponse = z.object({
 export const zGetRuleQuery = z.object({
     input: z.object({
         owner: z.string(),
-        name: z.string(),
+        repo: z.string(),
+        rule: z.string(),
         version: z.string().optional()
     })
 });
@@ -113,7 +154,8 @@ export const zGetRuleResponse = z.object({
     result: z.object({
         data: z.object({
             owner: z.string(),
-            name: z.string(),
+            repo: z.string(),
+            rule: z.string(),
             version: z.string(),
             hash: z.string(),
             publishedAt: z.string(),
@@ -146,7 +188,8 @@ export const zGetRuleResponse = z.object({
 export const zListVersionsQuery = z.object({
     input: z.object({
         owner: z.string(),
-        name: z.string()
+        repo: z.string(),
+        rule: z.string()
     })
 });
 

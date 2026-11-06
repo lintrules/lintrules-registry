@@ -4,6 +4,8 @@ import * as z from "zod";
 import {
   zGetRuleQuery,
   zGetRuleResponse,
+  zIndexRuleBody,
+  zIndexRuleResponse,
   zListVersionsQuery,
   zListVersionsResponse,
   zResolveRuleQuery,
@@ -14,6 +16,7 @@ import {
 
 export const procedures = {
   resolveRule: { input: zResolveRuleQuery.shape.input, output: zResolveRuleResponse.shape.result.shape.data },
+  indexRule: { input: zIndexRuleBody, output: zIndexRuleResponse.shape.result.shape.data },
   searchRules: { input: zSearchRulesQuery.shape.input, output: zSearchRulesResponse.shape.result.shape.data },
   getRule: { input: zGetRuleQuery.shape.input, output: zGetRuleResponse.shape.result.shape.data },
   listVersions: { input: zListVersionsQuery.shape.input, output: zListVersionsResponse.shape.result.shape.data },

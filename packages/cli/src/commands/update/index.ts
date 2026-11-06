@@ -19,21 +19,23 @@ const update = updateOptions.handle(async ({ ids, yes }, cwd: string): Promise<R
   if (!known.ok) return known;
   const targets = ids.length > 0 ? ids : Object.keys(lock.value.rules);
   if (targets.length === 0) {
-    out.info("No rules installed. Add one with `lintrules add owner/name`.");
+    out.info("No rules installed. Add one with `lintrules add owner/repo`.");
     return ok(undefined);
   }
 
   const changed = [];
   for (const id of targets) {
     const entry = lock.value.rules[id]!;
-    const latest = await resolveRule(cwd, entry.source);
-    if (!latest.ok) return latest;
+    // A registry source names one rule, so this re-reads (and on a new commit, re-indexes) the repo's head.
+    const resolved = await resolveRule(cwd, entry.source);
+    if (!resolved.ok) return resolved;
+    const latest = resolved.value.find((r) => r.id === id) ?? resolved.value[0]!;
     const local = await ruleFolder.read(join(projectPaths(cwd).rulesDir, id));
     const edited = (local.ok ? ruleFolder.hash(local.value) : null) !== entry.hash;
-    if (latest.value.hash === entry.hash && !edited) out.success(`${id}@${entry.version} is up to date`);
+    if (latest.hash === entry.hash && !edited) out.success(`${id}@${entry.version} is up to date`);
     else {
       if (edited) out.warn(`lint-rules/${id} changed since it was installed; updating replaces those edits`);
-      changed.push({ from: entry.version, rule: latest.value });
+      changed.push({ from: entry.version, rule: latest });
     }
   }
   if (changed.length === 0) return ok(undefined);

@@ -28,7 +28,7 @@ const list = listOptions.handle(async ({ json }, cwd: string): Promise<Result<vo
     return ok(undefined);
   }
   if (rows.length === 0) {
-    out.info("No rules installed. Add one with `lintrules add owner/name`.");
+    out.info("No rules installed. Add one with `lintrules add owner/repo`.");
     return ok(undefined);
   }
   for (const r of rows) {

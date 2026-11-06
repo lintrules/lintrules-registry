@@ -40,7 +40,7 @@ const syntheticRow = (i: number, syncedAt: number) => {
   const summary = Array.from({ length: 8 + Math.floor(rand() * 7) }, () => (rand() < 0.15 ? pick(COMMON) : rand() < 0.01 ? "dash" : pick(VOCAB))).join(" ");
   return {
     id: `perf-${i}`,
-    ref: `${owner}/${slug}`,
+    ref: `${owner}/rules/${slug}`,
     name: slug.split("-").join(" "),
     slug,
     summary,
@@ -48,6 +48,7 @@ const syntheticRow = (i: number, syncedAt: number) => {
     libraries: rand() < 0.02 ? ["vitest"] : rand() < 0.5 ? [pick(LIBRARIES)] : [],
     linters: rand() < 0.5 ? ["oxlint"] : ["eslint", "oxlint"],
     owner,
+    repo: "rules",
     verified: false,
     fix_kind: pick(["fix", "suggestion", "none"]),
     installs: 0,
@@ -62,10 +63,11 @@ const TARGETS = [
   { slug: "prefer-stub-env", summary: "Change env vars in tests only with vi.stubEnv.", tags: ["testing"], libraries: ["vitest"] },
 ].map((t) => ({
   id: `perf-target-${t.slug}`,
-  ref: `lintrules/${t.slug}`,
+  ref: `lintrules/lintrules/${t.slug}`,
   name: t.slug.split("-").join(" "),
   linters: ["eslint", "oxlint"],
   owner: "lintrules",
+  repo: "lintrules",
   verified: false,
   fix_kind: "none",
   installs: 0,

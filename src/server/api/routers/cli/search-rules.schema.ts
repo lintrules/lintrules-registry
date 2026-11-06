@@ -7,6 +7,7 @@ export const searchRulesSchema = {
     results: z.array(
       z.object({
         owner: z.string(),
+        repo: z.string(),
         name: z.string(),
         summary: z.string(),
         verified: z.boolean(),

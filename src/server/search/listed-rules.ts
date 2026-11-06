@@ -24,6 +24,7 @@ export const listedRules = async (db: PrismaClient, page: Page) => {
       ...(page.after ? { cursor: { id: page.after }, skip: 1 } : {}),
       select: {
         id: true,
+        repo: true,
         name: true,
         installs: true,
         publisher: { select: { login: true } },
@@ -37,7 +38,7 @@ export const listedRules = async (db: PrismaClient, page: Page) => {
     const manifest = searchManifestSchema.safeParse(latest?.manifest);
     if (!latest || !manifest.success) return [];
     // Verified gardeners arrive in R4; until then nobody is verified.
-    return [{ id: r.id, owner: r.publisher.login, name: r.name, installs: r.installs, verified: false, version: latest.version, manifest: manifest.data }];
+    return [{ id: r.id, owner: r.publisher.login, repo: r.repo, name: r.name, installs: r.installs, verified: false, version: latest.version, manifest: manifest.data }];
   });
   const listed: Result<{ rules: typeof rules; last: string | undefined }, AppError> = ok({ rules, last: found.value.at(-1)?.id });
   return listed;
