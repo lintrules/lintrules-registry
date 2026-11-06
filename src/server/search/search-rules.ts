@@ -34,7 +34,12 @@ const rowSchema = z.object({
 const answerSchema = z.object({ results: z.array(z.object({ rows: z.array(rowSchema).nullish() })) });
 
 const searchIndex = async (ns: Namespace, query: string, input: Input) => {
-  const answered = await fromPromise(ns.multiQuery(indexQuery(query, input) as Parameters<Namespace["multiQuery"]>[0], { timeout: INDEX_BUDGET_MS, maxRetries: 0 }));
+  // The client's own timeout does not cover connecting (an unroutable host took 10 s), so the
+  // budget is also a race against an abort signal.
+  const signal = AbortSignal.timeout(INDEX_BUDGET_MS);
+  const deadline = new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
+  const request = ns.multiQuery(indexQuery(query, input) as Parameters<Namespace["multiQuery"]>[0], { timeout: INDEX_BUDGET_MS, maxRetries: 0, signal });
+  const answered = await fromPromise(Promise.race([request, deadline]));
   if (!answered.ok) return answered;
   const parsed = answerSchema.safeParse(answered.value);
   if (!parsed.success) return err(parsed.error);
