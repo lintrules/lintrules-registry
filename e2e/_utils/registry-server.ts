@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
@@ -7,13 +7,19 @@ import { join } from "node:path";
 import type { TestProject } from "vitest/node";
 import { runPrisma } from "../../scripts/run-prisma";
 import { scratchDatabase } from "../../scripts/scratch-database";
-import { CLI_BIN, FIXTURE_REGISTRY, ROOT } from "./paths";
+import { fixtureRule, pushRepo } from "./fixture-repos";
+import { startGitFixtureServer } from "./git-fixture-server";
+import { CLI_BIN, ROOT } from "./paths";
 
 declare module "vitest" {
   export interface ProvidedContext {
     registryUrl: string;
+    // A second registry that reads real GitHub as the lintrules app, or "" when the app is not configured.
+    githubRegistryUrl: string;
   }
 }
+
+const GITHUB_APP = ["GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY", "GITHUB_APP_INSTALLATION_ID"] as const;
 
 const freePort = () =>
   new Promise<number>((resolvePort, reject) => {
@@ -34,49 +40,56 @@ const waitFor = async (url: string, ms: number) => {
   throw new Error(`the registry did not start at ${url} within ${ms} ms`);
 };
 
-// One real registry server for the whole run: `next start` on a free port, backed by a database and
-// a blob folder of the run's own, migrated and seeded with the fixture registry.
+const startNext = async (env: NodeJS.ProcessEnv) => {
+  const port = await freePort();
+  const nextBin = createRequire(join(ROOT, "package.json")).resolve("next/dist/bin/next");
+  const child = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], { cwd: ROOT, env, stdio: "ignore", windowsHide: true });
+  return { url: `http://127.0.0.1:${port}`, child };
+};
+
+// One real registry for the whole run: `next start` on a free port, with a database and a blob
+// folder of the run's own, reading GitHub from a local git fixture server. Nothing is seeded: the
+// first test to add a rule plants it, as a user would.
 export default async function setup(project: TestProject) {
   if (!existsSync(join(ROOT, ".next", "BUILD_ID"))) throw new Error("build the registry first: pnpm build");
   if (!existsSync(CLI_BIN)) throw new Error("build the CLI first: pnpm --filter lintrules build");
   const database = scratchDatabase("lintrules_e2e");
   const blobDir = mkdtempSync(join(tmpdir(), "lintrules-e2e-blobs-"));
-  const env = { ...process.env, DATABASE_URL: database.url, DATABASE_URL_UNPOOLED: database.url, LINTRULES_BLOB_DIR: blobDir, NODE_ENV: "production" as const };
-  const cleanUp = () => {
+  const repoRoot = mkdtempSync(join(tmpdir(), "lintrules-e2e-repos-"));
+  const fixture = await startGitFixtureServer(repoRoot);
+  const children: ChildProcess[] = [];
+  const stop = async () => {
+    for (const child of children) {
+      const exited = child.exitCode === null ? new Promise((resolveExit) => child.once("exit", resolveExit)) : null;
+      child.kill();
+      await exited;
+    }
+    await fixture.close();
     database.drop();
     rmSync(blobDir, { recursive: true, force: true });
+    rmSync(repoRoot, { recursive: true, force: true });
   };
   if (runPrisma(["migrate", "deploy"], { databaseUrl: database.url }) !== 0) {
-    cleanUp();
+    await stop();
     throw new Error(`could not migrate ${database.name}: is Postgres up? (pnpm db:up)`);
   }
-  const tsx = createRequire(join(ROOT, "package.json")).resolve("tsx/cli");
-  const seeded = spawnSync(process.execPath, [tsx, "scripts/seed-registry.ts", FIXTURE_REGISTRY], { cwd: ROOT, env, stdio: "inherit", windowsHide: true });
-  if (seeded.status !== 0) {
-    cleanUp();
-    throw new Error(`could not seed ${database.name}`);
-  }
-  const port = await freePort();
-  const nextBin = createRequire(join(ROOT, "package.json")).resolve("next/dist/bin/next");
-  const child = spawn(process.execPath, [nextBin, "start", "-p", String(port), "-H", "127.0.0.1"], {
-    cwd: ROOT,
-    env,
-    stdio: "ignore",
-    windowsHide: true,
-  });
-  const stop = async () => {
-    const exited = child.exitCode === null ? new Promise((resolveExit) => child.once("exit", resolveExit)) : null;
-    child.kill();
-    await exited;
-    cleanUp();
-  };
-  const url = `http://127.0.0.1:${port}`;
+  await pushRepo(fixture.url, "lintrules", "lintrules", { files: [...fixtureRule("no-em-dash", "1.1.0"), ...fixtureRule("prefer-stub-env", "1.1.0")] });
+
+  const base = { ...process.env, DATABASE_URL: database.url, DATABASE_URL_UNPOOLED: database.url, LINTRULES_BLOB_DIR: blobDir, NODE_ENV: "production" as const };
+  const withoutApp = Object.fromEntries(Object.entries(base).filter(([k]) => !(GITHUB_APP as readonly string[]).includes(k)));
+  const local = await startNext({ ...withoutApp, NODE_ENV: "production", GITHUB_API_URL: fixture.url });
+  children.push(local.child);
+  const appReady = GITHUB_APP.every((k) => process.env[k]);
+  const real = appReady ? await startNext({ ...base, GITHUB_API_URL: "https://api.github.com" }) : null;
+  if (real) children.push(real.child);
   try {
-    await waitFor(url, 60_000);
+    await Promise.all([waitFor(local.url, 60_000), ...(real ? [waitFor(real.url, 60_000)] : [])]);
   } catch (e) {
     await stop();
     throw e;
   }
-  project.provide("registryUrl", url);
+  project.provide("registryUrl", local.url);
+  project.provide("githubApiUrl", fixture.url);
+  project.provide("githubRegistryUrl", real?.url ?? "");
   return stop;
 }

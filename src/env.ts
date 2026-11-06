@@ -10,7 +10,14 @@ const env = z
     DATABASE_URL_UNPOOLED: z.string().min(1).optional(),
     BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
     LINTRULES_BLOB_DIR: z.string().min(1).default(".blob-store"),
+    // Indexing reads public repos through the lintrules GitHub App when its three variables are set,
+    // and anonymously (60 requests an hour) when they are not. e2e points the API at a local fixture server.
+    GITHUB_API_URL: z.url().default("https://api.github.com"),
+    GITHUB_APP_ID: z.string().min(1).optional(),
+    GITHUB_APP_PRIVATE_KEY: z.string().min(1).optional(),
+    GITHUB_APP_INSTALLATION_ID: z.string().min(1).optional(),
   })
-  .parse(process.env);
+  // An empty variable counts as unset: CI passes a secret it does not have as "".
+  .parse(Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== "")));
 
 export { env };

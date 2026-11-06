@@ -21,7 +21,7 @@ const test = testOptions.handle(async ({ targets, offline }, cwd: string): Promi
   const dirs = await targetDirs(cwd, targets);
   if (!dirs.ok) return dirs;
   if (dirs.value.length === 0) {
-    out.info("No rules to test. Add one with `lintrules add owner/name`.");
+    out.info("No rules to test. Add one with `lintrules add owner/repo`.");
     return ok(undefined);
   }
   const { validateRule } = await import("@lintrules/validator");

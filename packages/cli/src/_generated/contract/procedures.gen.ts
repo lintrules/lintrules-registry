@@ -2,10 +2,13 @@
 
 import * as z from "zod";
 import {
+  zIndexRuleBody,
+  zIndexRuleResponse,
   zResolveRuleQuery,
   zResolveRuleResponse,
 } from "./zod.gen.js";
 
 export const procedures = {
   resolveRule: { input: zResolveRuleQuery.shape.input, output: zResolveRuleResponse.shape.result.shape.data },
+  indexRule: { input: zIndexRuleBody, output: zIndexRuleResponse.shape.result.shape.data },
 } as const;
