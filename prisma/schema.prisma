@@ -39,6 +39,8 @@ model Rule {
   createdAt   DateTime      @default(now())
   versions    RuleVersion[]
   publishJobs PublishJob[]
+  installDays InstallDay[]
+  plants      InstallPlant[]
 
   @@unique([publisherId, repo, name])
 }
@@ -87,4 +89,35 @@ model IndexedCommit {
   createdAt DateTime @default(now())
 
   @@id([owner, repo, sha])
+}
+
+// A GitHub user or org, keyed by its numeric id so a renamed or re-registered login never carries
+// a badge to someone else. The login is the last one seen, for people reading the table.
+model Gardener {
+  githubId     BigInt    @id
+  login        String
+  verifiedAt   DateTime?
+  verifiedNote String?
+  updatedAt    DateTime  @updatedAt
+}
+
+// Plants per rule per UTC day. A plant counts once per project per rule per day (see InstallPlant).
+model InstallDay {
+  ruleId String
+  rule   Rule     @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  day    DateTime @db.Date
+  count  Int      @default(0)
+
+  @@id([ruleId, day])
+}
+
+// Which projects already planted a rule on a day, so InstallDay counts each once. A project is
+// the sha256 the CLI sends of its lintrules.lock path, never the path itself.
+model InstallPlant {
+  ruleId  String
+  rule    Rule     @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  day     DateTime @db.Date
+  project String
+
+  @@id([ruleId, day, project])
 }

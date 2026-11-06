@@ -20,7 +20,10 @@ export const zResolveRuleQuery = z.object({
         repo: z.string(),
         rule: z.string().optional(),
         version: z.string().optional(),
-        sha: z.string().optional()
+        sha: z.string().optional(),
+        plant: z.object({
+            project: z.string()
+        }).optional()
     })
 });
 
@@ -62,7 +65,11 @@ export const zResolveRuleResponse = z.object({
                 version: z.string().nullable(),
                 status: z.enum(['valid', 'rejected']),
                 problems: z.array(z.string())
-            }))
+            })),
+            gardener: z.object({
+                login: z.string(),
+                verified: z.boolean()
+            })
         })
     })
 });
