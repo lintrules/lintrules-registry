@@ -168,8 +168,8 @@
     },
     "no-unsafe-db-import": {
       "source": "./tooling/lint-rules/no-unsafe-db-import",
-      "version": "1.0.0",
-      "hash": "sha256-1ccb22d4b1d27b7183978b2420c940033a98ac21b1844da0589d2127f3ef0351"
+      "version": "1.1.0",
+      "hash": "sha256-1007945728f2ab1fe3530b3e76bea57254ea441628f3739c25817e3c93b81fb3"
     },
     "no-unsafe-raw-query": {
       "source": "./tooling/lint-rules/no-unsafe-raw-query",

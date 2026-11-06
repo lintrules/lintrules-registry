@@ -1,4 +1,6 @@
 const ALLOWED = ["src/server/api/trpc.ts", "src/server/db.ts"];
+// Tests seed the rows they need straight through the client (no-mock-own-db asks them to).
+const TEST_FILE = /\.(test|spec)\.[jt]sx?$/;
 
 const resolve = (file, spec) =>
   file
@@ -18,6 +20,6 @@ const isDb = (spec, file) => {
 
 function check(matches, h) {
   const file = h.filePath();
-  if (ALLOWED.some((a) => file === a || file.endsWith("/" + a))) return [];
+  if (TEST_FILE.test(file) || ALLOWED.some((a) => file === a || file.endsWith("/" + a))) return [];
   return matches.filter((m) => isDb(m.vars.SRC.text.slice(1, -1), file));
 }
