@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
 }
 
 datasource db {
@@ -34,6 +35,8 @@ model Rule {
   publisherId String
   publisher   Publisher     @relation(fields: [publisherId], references: [id], onDelete: Restrict)
   name        String
+  // Plants counted for this rule. R4 starts counting; search already ranks by it.
+  installs    Int           @default(0)
   createdAt   DateTime      @default(now())
   versions    RuleVersion[]
   publishJobs PublishJob[]
@@ -50,6 +53,8 @@ model RuleVersion {
   manifest  Json
   status    VersionStatus @default(pending)
   blobKey   String
+  // Generated from manifest->>'summary' by the database, for the Postgres search fallback. Never written.
+  summary   String?       @default(dbgenerated("(manifest ->> 'summary'::text)"))
   createdAt DateTime      @default(now())
 
   @@id([ruleId, version])
