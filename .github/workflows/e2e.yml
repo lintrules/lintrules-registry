@@ -19,6 +19,17 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    services:
+      # Ubuntu only: an empty image skips the service, since Windows runners cannot run containers.
+      db:
+        image: ${{ matrix.os == 'ubuntu-latest' && 'postgres:17' || '' }}
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lintrules
+        ports:
+          - 5433:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
     defaults:
       run:
         shell: bash
@@ -26,6 +37,16 @@ jobs:
       # Rule files are hashed byte for byte; CRLF conversion would change them.
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
+      # Windows: a throwaway cluster from the PostgreSQL the runner image preinstalls ($PGBIN), on the
+      # port and with the credentials src/env.ts defaults to.
+      - name: Start Postgres (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & "$env:PGBIN\postgres.exe" --version
+          "postgres" | Out-File -Encoding ascii "$env:RUNNER_TEMP\pgpass.txt"
+          & "$env:PGBIN\initdb.exe" -D "$env:RUNNER_TEMP\pgdata" -U postgres --pwfile="$env:RUNNER_TEMP\pgpass.txt" -A scram-sha-256 -E UTF8
+          & "$env:PGBIN\pg_ctl.exe" -D "$env:RUNNER_TEMP\pgdata" -o "-p 5433" -l "$env:RUNNER_TEMP\postgres.log" -w start
       - uses: ./.github/actions/setup
         id: setup
         with:
