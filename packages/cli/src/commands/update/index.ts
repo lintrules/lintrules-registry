@@ -6,6 +6,7 @@ import { confirmInstall } from "../_utils/confirm-install.js";
 import { describeRule } from "../_utils/describe-rule.js";
 import { installRules } from "../_utils/install-rules.js";
 import { lockFile } from "../_utils/lock-file.js";
+import { markPlanted } from "../_utils/mark-planted.js";
 import { resolveRule } from "../_utils/resolve-rule.js";
 import { unknownIds } from "../_utils/unknown-ids.js";
 import { join } from "node:path";
@@ -44,7 +45,7 @@ const update = updateOptions.handle(async ({ ids, yes }, cwd: string): Promise<R
     out.heading(from === rule.version ? `${rule.id}: restore ${rule.version} from ${rule.source}` : `${rule.id}: ${from} → ${rule.version} from ${rule.source}`);
     for (const l of describeRule(rule)) out.info(l);
   }
-  const confirmed = await confirmInstall(changed.length === 1 ? "Apply this update?" : `Apply these ${changed.length} updates?`, yes);
+  const confirmed = await confirmInstall(changed.length === 1 ? "Apply this update?" : `Apply these ${changed.length} updates?`, { yes });
   if (!confirmed.ok) return confirmed;
   if (!confirmed.value) {
     out.info("Nothing updated.");
@@ -52,6 +53,7 @@ const update = updateOptions.handle(async ({ ids, yes }, cwd: string): Promise<R
   }
   const installed = await installRules(cwd, changed.map((c) => c.rule));
   if (!installed.ok) return installed;
+  await markPlanted(cwd, changed.map((c) => c.rule));
   for (const { from, rule } of changed)
     out.success(from === rule.version ? `restored ${rule.id}@${rule.version}` : `updated ${rule.id} ${from} → ${rule.version}`);
   return ok(undefined);

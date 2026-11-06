@@ -17,6 +17,7 @@ const rule = {
     },
   ],
   rejected: [],
+  gardener: { login: "lintrules", verified: true },
 };
 
 describe("callRegistry", () => {

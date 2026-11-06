@@ -11,6 +11,9 @@ import { ruleManifestSchema } from "./rule-manifest.js";
 // Indexing runs the validator over every rule in the commit, so it gets far longer than a lookup.
 const INDEX_TIMEOUT_MS = 300_000;
 
+// Where a registry rule came from and whether its owner is a verified gardener; null for a local folder.
+type Origin = { owner: string; repo: string; name: string; verified: boolean } | null;
+
 type RepoRef = { owner: string; repo: string; rule: string | undefined; version: string | undefined };
 
 const lookup = (ref: RepoRef, sha?: string) =>
@@ -56,6 +59,7 @@ const fromRegistry = async (ref: RepoRef) => {
       hash: rule.hash,
       files: rule.files,
       manifest: { ...rule.manifest, version: rule.version },
+      origin: { owner: ref.owner, repo: ref.repo, name: rule.name, verified: found.value.gardener.verified },
     });
   }
   return ok(resolved);
@@ -71,7 +75,7 @@ const fromPath = async (cwd: string, path: string) => {
   if (!manifest?.success)
     return err(cliErr("Usage", { code: "rule.no_manifest", what: `${path} is not a rule folder`, path: dir, remedy: "point at a folder with a valid lintrule.json, or run `lintrules test` on it" }));
   const source = relative(cwd, dir).split(sep).join("/") || ".";
-  return ok([{ id: manifest.data.id, version: manifest.data.version, source: source.startsWith(".") ? source : `./${source}`, hash: ruleFolder.hash(read.value), files: read.value, manifest: manifest.data }]);
+  return ok([{ id: manifest.data.id, version: manifest.data.version, source: source.startsWith(".") ? source : `./${source}`, hash: ruleFolder.hash(read.value), files: read.value, manifest: manifest.data, origin: null as Origin }]);
 };
 
 type Resolved = Extract<Awaited<ReturnType<typeof fromPath>>, { ok: true }>["value"][number];
