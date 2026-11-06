@@ -1,5 +1,6 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { cliRouter } from "~/server/api/routers/cli";
+import { createTRPCContext } from "~/server/api/trpc";
 
 const ENDPOINT = "/api/cli/trpc";
 
@@ -11,7 +12,7 @@ const handler = (req: Request) =>
     // The CLI POSTs every call: one request shape, no URL length limit.
     allowMethodOverride: true,
     allowBatching: false,
-    createContext: () => ({}),
+    createContext: createTRPCContext,
   });
 
 export { handler as GET, handler as POST };

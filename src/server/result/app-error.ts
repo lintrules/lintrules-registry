@@ -3,6 +3,8 @@ type AppError = {
   readonly _tag: AppErrorTag;
   readonly message: string;
   readonly fields?: { readonly remedy?: readonly string[] };
+  // A dependency (the database, the blob store) is down: the request may succeed if retried, so it is a 503.
+  readonly unavailable?: true;
   readonly cause?: unknown;
 };
 
