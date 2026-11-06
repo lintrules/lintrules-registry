@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { indexedResults } from "../../../../indexing/index-commit";
-import { headCommit } from "../../../../indexing/public-repo";
+import { headCommit, publicRepo } from "../../../../indexing/public-repo";
 import { dbFailure } from "../../../../registry/db-failure";
 import { appError } from "../../../../result/app-error";
 import { fromPromise } from "../../../../result/from-promise";
@@ -32,7 +32,12 @@ export const resolveRepoRules = async (db: PrismaClient, input: Input) => {
   const short = `${owner}/${repo}@${sha.value.slice(0, 7)}`;
   const results = await indexedResults(db, owner, repo, sha.value);
   if (!results.ok) return results;
-  if (!results.value) return ok({ owner, repo, sha: sha.value, indexed: false, rules: [], rejected: [] });
+  if (!results.value) {
+    // Visibility is checked only for a commit about to be indexed, which keeps a listed rule to one GitHub call.
+    const visible = await publicRepo(owner, repo);
+    if (!visible.ok) return visible;
+    return ok({ owner, repo, sha: sha.value, indexed: false, rules: [], rejected: [] });
+  }
   const picked = rule ? results.value.filter((r) => r.rule === rule) : results.value;
   if (rule && picked.length === 0) {
     const there = results.value.map((r) => r.rule).join(", ");

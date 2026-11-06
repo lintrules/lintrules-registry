@@ -29,6 +29,7 @@ export const githubGet = async (path: string, accept = "application/vnd.github+j
   const { status, headers } = res.value;
   if ((status === 403 || status === 429) && headers.get("x-ratelimit-remaining") === "0") return err(unavailable("rate limited"));
   if (status >= 500) return err(unavailable(`it answered ${status}`));
+  if (status === 401) return err(appError("Internal", "GitHub refused the lintrules app's token", { unavailable: true }));
   const text = await fromPromise(res.value.text());
   if (!text.ok) return err(unavailable("the answer was cut off", text.error));
   if (accept === "application/vnd.github.sha") return ok({ status, body: text.value.trim() });

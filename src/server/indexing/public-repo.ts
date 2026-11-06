@@ -21,10 +21,10 @@ export const publicRepo = async (owner: string, repo: string): Promise<Result<{ 
   return ok({ defaultBranch: meta.data.default_branch });
 };
 
-// The commit at the head of a public repo's default branch. Both calls go out at once.
+// The commit at the head of a repo's default branch, in one call. It does not check visibility:
+// callers that are about to index call publicRepo first.
 export const headCommit = async (owner: string, repo: string): Promise<Result<string, AppError>> => {
-  const [visible, head] = await Promise.all([publicRepo(owner, repo), githubGet(`/repos/${owner}/${repo}/commits/HEAD`, "application/vnd.github.sha")]);
-  if (!visible.ok) return visible;
+  const head = await githubGet(`/repos/${owner}/${repo}/commits/HEAD`, "application/vnd.github.sha");
   if (!head.ok) return head;
   const sha = head.value.body;
   if (head.value.status === 409) return err(appError("NotFound", `${owner}/${repo} has no commits yet.`));
