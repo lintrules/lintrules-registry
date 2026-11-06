@@ -37,7 +37,7 @@ model Rule {
   publisher   Publisher     @relation(fields: [publisherId], references: [id], onDelete: Restrict)
   repo        String
   name        String
-  // Plants counted for this rule. R4 starts counting; search already ranks by it.
+  // All-time plants: the sum of InstallDay, copied here by the install sync every 15 minutes.
   installs    Int           @default(0)
   createdAt   DateTime      @default(now())
   versions    RuleVersion[]
