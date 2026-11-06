@@ -22,8 +22,10 @@ const skipReason = !process.env.RUN_DB
         ? `Turbopuffer did not answer (${unreachable}), so the search path under test is Postgres only`
         : null;
 
+// A generous budget: these tests are about what the index answers, not how fast the network is.
+const RANKING_BUDGET_MS = 10_000;
 const search = (q: string, filters: Record<string, unknown> = {}) =>
-  searchRules(db, opened?.ok ? opened.value.ns : null, { q, limit: 20, owner, ...filters });
+  searchRules(db, opened?.ok ? opened.value.ns : null, { q, limit: 20, owner, ...filters }, RANKING_BUDGET_MS);
 const names = async (q: string, filters: Record<string, unknown> = {}) => {
   const found = await search(q, filters);
   expect(found.ok).toBe(true);
@@ -67,6 +69,9 @@ describe.skipIf(skipReason !== null)(`search through Turbopuffer${skipReason ? `
     expect(await plantGarden(db, owner)).toBeNull();
     const ns = opened!.ok ? opened!.value.ns : null;
     expect(await reindexSearch(db, ns!)).toMatchObject({ ok: true });
+    // The first query opens a TLS connection, which from a laptop can take most of the 400 ms budget;
+    // the tests below are about ranking, not that handshake.
+    await ns!.query({ rank_by: ["installs", "desc"], top_k: 1 });
   });
   afterAll(async () => {
     if (opened?.ok) expect(await opened.value.drop()).toBe(true);

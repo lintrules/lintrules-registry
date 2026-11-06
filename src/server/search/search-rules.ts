@@ -15,7 +15,8 @@ type Namespace = NonNullable<ReturnType<typeof searchNamespace>>;
 type Input = z.output<typeof searchInputSchema>;
 type Found = Extract<Awaited<ReturnType<typeof searchPostgres>>, { ok: true }>["value"];
 
-// Search answers from Postgres instead when the index takes longer than this.
+// Search answers from Postgres instead when the index takes longer than this. Tests of ranking pass
+// a longer budget so a slow network does not turn them into tests of the fallback.
 const INDEX_BUDGET_MS = 400;
 
 const rowSchema = z.object({
@@ -34,12 +35,12 @@ const rowSchema = z.object({
 });
 const answerSchema = z.object({ results: z.array(z.object({ rows: z.array(rowSchema).nullish() })) });
 
-const searchIndex = async (ns: Namespace, query: string, input: Input) => {
+const searchIndex = async (ns: Namespace, query: string, input: Input, budgetMs: number) => {
   // The client's own timeout does not cover connecting (an unroutable host took 10 s), so the
   // budget is also a race against an abort signal.
-  const signal = AbortSignal.timeout(INDEX_BUDGET_MS);
+  const signal = AbortSignal.timeout(budgetMs);
   const deadline = new Promise<never>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
-  const request = ns.multiQuery(indexQuery(query, input) as Parameters<Namespace["multiQuery"]>[0], { timeout: INDEX_BUDGET_MS, maxRetries: 0, signal });
+  const request = ns.multiQuery(indexQuery(query, input) as Parameters<Namespace["multiQuery"]>[0], { timeout: budgetMs, maxRetries: 0, signal });
   const answered = await fromPromise(Promise.race([request, deadline]));
   if (!answered.ok) return answered;
   const parsed = answerSchema.safeParse(answered.value);
@@ -72,9 +73,10 @@ export const searchRules = async (
   db: PrismaClient,
   ns: Namespace | null,
   input: Input,
+  budgetMs = INDEX_BUDGET_MS,
 ): Promise<Result<{ results: Found; source: "index" | "database"; partial: boolean }, AppError>> => {
   const query = normalizeQuery(input.q);
-  const indexed = ns ? await searchIndex(ns, query, input) : null;
+  const indexed = ns ? await searchIndex(ns, query, input, budgetMs) : null;
   if (indexed?.ok) return ok({ results: indexed.value, source: "index", partial: false });
   const fallback = await searchPostgres(db, query, input, input.limit);
   if (!fallback.ok) return fallback;
