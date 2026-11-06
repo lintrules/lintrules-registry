@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum VersionStatus {
+  pending
+  valid
+  rejected
+}
+
+enum PublishJobStatus {
+  queued
+  running
+  succeeded
+  failed
+}
+
+// The GitHub owner a rule is published under, such as "lintrules".
+model Publisher {
+  id        String   @id @default(cuid())
+  login     String   @unique
+  createdAt DateTime @default(now())
+  rules     Rule[]
+}
+
+model Rule {
+  id          String        @id @default(cuid())
+  publisherId String
+  publisher   Publisher     @relation(fields: [publisherId], references: [id], onDelete: Restrict)
+  name        String
+  createdAt   DateTime      @default(now())
+  versions    RuleVersion[]
+  publishJobs PublishJob[]
+
+  @@unique([publisherId, name])
+}
+
+// A trigger in the migration rejects any change to a valid row's content columns.
+model RuleVersion {
+  ruleId    String
+  rule      Rule          @relation(fields: [ruleId], references: [id], onDelete: Restrict)
+  version   String
+  hash      String
+  manifest  Json
+  status    VersionStatus @default(pending)
+  blobKey   String
+  createdAt DateTime      @default(now())
+
+  @@id([ruleId, version])
+  @@index([ruleId, status])
+}
+
+model PublishJob {
+  id        String           @id @default(cuid())
+  owner     String
+  name      String
+  version   String?
+  ruleId    String?
+  rule      Rule?            @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  status    PublishJobStatus @default(queued)
+  error     String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([owner, name])
+}
