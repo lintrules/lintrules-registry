@@ -34,3 +34,7 @@ jobs:
         run: pnpm build && pnpm --filter lintrules build
       - name: Run every e2e test against a local registry
         run: pnpm test:e2e
+      - name: Install Chromium for the web tests
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run the web e2e tests against next start
+        run: pnpm test:web

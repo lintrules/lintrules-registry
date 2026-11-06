@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Paper by day, night soil by night. The petals stay pink in both. */
+:root {
+  --background: #fdf8f6;
+  --foreground: #1e1e1e;
+  --card: #ffffff;
+  --card-foreground: #1e1e1e;
+  --popover: #ffffff;
+  --popover-foreground: #1e1e1e;
+  --primary: #c2255c;
+  --primary-foreground: #ffffff;
+  --secondary: #eaddd7;
+  --secondary-foreground: #1e1e1e;
+  --muted: #f4ebe7;
+  --muted-foreground: #495057;
+  --accent: #fff0f6;
+  --accent-foreground: #1e1e1e;
+  --destructive: #c92a2a;
+  --destructive-foreground: #ffffff;
+  --border: #eaddd7;
+  --input: #868e96;
+  --ring: #c2255c;
+  --link: #1971c2;
+  --petal: #fcc2d7;
+  --leaf: #b2f2bb;
+  --stem: #2f9e44;
+  --pop: 0 8px 24px rgb(30 30 30 / 10%);
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: #1a1a1f;
+  --foreground: #e3e3e8;
+  --card: #232329;
+  --card-foreground: #e3e3e8;
+  --popover: #232329;
+  --popover-foreground: #e3e3e8;
+  --primary: #f783ac;
+  --primary-foreground: #1a1a1f;
+  --secondary: #2e2e36;
+  --secondary-foreground: #e3e3e8;
+  --muted: #2e2e36;
+  --muted-foreground: #a6a6b0;
+  --accent: #2e2e36;
+  --accent-foreground: #e3e3e8;
+  --destructive: #ff8787;
+  --destructive-foreground: #1a1a1f;
+  --border: #34343c;
+  --input: #868e96;
+  --ring: #f783ac;
+  --link: #74c0fc;
+  --pop: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-petal: var(--petal);
+  --color-leaf: var(--leaf);
+  --color-stem: var(--stem);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-mono: var(--font-cascadia), ui-monospace, monospace;
+  /* Cards are flat. The only elevation is pop, for things that float: popovers, menus, toasts, tooltips. */
+  --shadow-*: initial;
+  --shadow-pop: var(--pop);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  a {
+    @apply text-link;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
