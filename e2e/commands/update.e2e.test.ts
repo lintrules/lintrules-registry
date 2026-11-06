@@ -13,7 +13,7 @@ cliScenario(e2e, "update", (ctx) => {
   test("re-indexes the default branch and moves to the version a new commit bumped", async () => {
     const { owner } = ctx();
     await ctx().push(owner, "garden", { files: fixtureRule("no-em-dash", "1.0.0") });
-    expect(ctx().lintrules(["add", `${owner}/garden/no-em-dash`, "--yes"]).code).toBe(0);
+    expect(ctx().lintrules(["add", `${owner}/garden/no-em-dash`, "--yes", "--allow-unverified"]).code).toBe(0);
     const before = JSON.parse(ctx().read("lintrules.lock")).rules["no-em-dash"].hash;
     const sha = await ctx().push(owner, "garden", { files: fixtureRule("no-em-dash", "1.1.0") });
     const r = ctx().lintrules(["update", "--yes"]);
