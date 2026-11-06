@@ -1,0 +1,11 @@
+{
+  "id": "no-hardcoded-color",
+  "version": "1.0.0",
+  "summary": "Colors come from theme tokens, never from hex, rgb, hsl, oklch literals or Tailwind palette classes.",
+  "guards": "Agents pasting a hex code or bg-pink-500 that matches the mock today and drifts from the theme, ignores dark mode, and can't be rebranded.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Hardcoded color. Use a theme token class such as text-primary, bg-muted or border-destructive, or var(--token); add new tokens in src/styles/globals.css.",
+  "license": "MIT",
+  "tags": ["design-system", "tailwind", "theme"]
+}

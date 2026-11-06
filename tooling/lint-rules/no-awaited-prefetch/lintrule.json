@@ -1,0 +1,11 @@
+{
+  "id": "no-awaited-prefetch",
+  "version": "1.0.0",
+  "summary": "Don't await a prefetch; it warms the cache without blocking the render.",
+  "guards": "Agents awaiting prefetch or prefetchQuery in a server component, which turns a cache warm-up into a blocking server fetch before the page can stream.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Don't await a prefetch. Call prefetch(...) without await and let the client query pick up the warmed cache through HydrateClient.",
+  "license": "MIT",
+  "tags": ["trpc", "tanstack-query", "data-fetching", "performance"]
+}

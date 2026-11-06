@@ -1,0 +1,5 @@
+rule:
+  kind: new_expression
+  has:
+    field: constructor
+    regex: ^PrismaClient$

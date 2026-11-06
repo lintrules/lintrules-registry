@@ -1,0 +1,10 @@
+rule:
+  any:
+    - kind: import_statement
+      has:
+        field: source
+        regex: next/font/(google|local)
+    - kind: property_identifier
+      regex: ^fontFamily$
+    - kind: string_fragment
+      regex: "@font-face|font-family|^fontFamily$|fonts\\.(googleapis|gstatic)\\.com|\\.(woff2?|ttf|otf)([?#)]|$)"

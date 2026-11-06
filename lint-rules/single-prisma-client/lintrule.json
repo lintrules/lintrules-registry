@@ -1,0 +1,12 @@
+{
+  "id": "single-prisma-client",
+  "version": "1.0.0",
+  "summary": "Only src/server/db.ts constructs a PrismaClient.",
+  "guards": "Agents writing new PrismaClient() in a route or script, so each one opens its own connection pool until the database runs out of connections.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Don't construct a PrismaClient here. Import the shared client from ~/server/db: every extra client opens its own connection pool.",
+  "license": "MIT",
+  "tags": ["prisma", "database"]
+}

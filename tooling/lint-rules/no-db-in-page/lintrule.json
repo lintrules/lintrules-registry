@@ -1,0 +1,12 @@
+{
+  "id": "no-db-in-page",
+  "version": "1.0.0",
+  "summary": "A page.tsx or layout.tsx under src/app doesn't import the database client or Prisma.",
+  "guards": "Agents reading Prisma straight from a page or layout, which blocks the response on a server fetch and skips the tRPC procedure's auth and validation.",
+  "languages": ["Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Pages and layouts don't touch the database. Put the read behind a tRPC procedure, load it with a client query from a co-located .query.ts, and prefetch it without awaiting.",
+  "license": "MIT",
+  "tags": ["nextjs", "prisma", "trpc", "data-fetching"]
+}

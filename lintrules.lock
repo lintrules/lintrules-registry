@@ -16,20 +16,95 @@
       "version": "1.0.0",
       "hash": "sha256-db130df8ca99460f6e01d55b748db0a9bba3dfff13568bbb4df7744be99d1c02"
     },
+    "no-arbitrary-tailwind-value": {
+      "source": "./tooling/lint-rules/no-arbitrary-tailwind-value",
+      "version": "1.0.0",
+      "hash": "sha256-e2ef2bcba0fcd913891c9909acc382eb9767014322ac1a3ffac6baaf06341096"
+    },
+    "no-awaited-prefetch": {
+      "source": "./tooling/lint-rules/no-awaited-prefetch",
+      "version": "1.0.0",
+      "hash": "sha256-75154677a9fe55c39e039854f27faf49b6898adabda81fd492607897be561a41"
+    },
     "no-call-order-assertion": {
       "source": "lintrules/no-call-order-assertion",
       "version": "1.0.0",
       "hash": "sha256-78098d8d290dbde57ca932590777479d1bb2e5f9a220bfd2aa83e3530b60fbd6"
+    },
+    "no-cross-subtree-private-import": {
+      "source": "./tooling/lint-rules/no-cross-subtree-private-import",
+      "version": "1.0.0",
+      "hash": "sha256-100625ddd45a1260791aa031d0cf48e9a9509e9e5ba39b01e5f74f2459f0fcf3"
+    },
+    "no-db-in-page": {
+      "source": "./tooling/lint-rules/no-db-in-page",
+      "version": "1.0.0",
+      "hash": "sha256-9a48e9df98dbb6a93e4fb08c971c4f4d201d63c05fbd8fb39e0f4da044400d32"
     },
     "no-em-dash": {
       "source": "lintrules/no-em-dash",
       "version": "1.1.0",
       "hash": "sha256-96b9825c4d772f219ee610b903158091923d9daac805981123a499f95c80664d"
     },
+    "no-exported-types": {
+      "source": "./tooling/lint-rules/no-exported-types",
+      "version": "1.0.0",
+      "hash": "sha256-d115bf348958ae14c01e2f1fcf247268da3641c141aed679b27c4645efc2aef9"
+    },
+    "no-font-outside-definitions": {
+      "source": "./tooling/lint-rules/no-font-outside-definitions",
+      "version": "1.0.0",
+      "hash": "sha256-9fec5ee5c1a2dba2e7572ba5d9d19e3d6728e6eb23aaf43f31056ecf04c94bf5"
+    },
+    "no-generic-shared-dir": {
+      "source": "./tooling/lint-rules/no-generic-shared-dir",
+      "version": "1.0.0",
+      "hash": "sha256-9807253ac7ab98c76871854633c8ef94775f6f27247321dd1c7466001c3edff1"
+    },
+    "no-hand-built-card": {
+      "source": "./tooling/lint-rules/no-hand-built-card",
+      "version": "1.0.0",
+      "hash": "sha256-95893bfa57461ff2b50037f922dd3380b3d4497dd7d9d350273a0794d521a2b6"
+    },
+    "no-hand-built-trpc-ctx": {
+      "source": "./tooling/lint-rules/no-hand-built-trpc-ctx",
+      "version": "1.0.0",
+      "hash": "sha256-c35714150938ffe2dfb722a48cad0932d5f956561adb927e445b023e6bcff5f0"
+    },
+    "no-hardcoded-color": {
+      "source": "./tooling/lint-rules/no-hardcoded-color",
+      "version": "1.0.0",
+      "hash": "sha256-cab1d27a604ff602da0c48231e11849d94386b2dbdbc992cf30e237f8d57aae5"
+    },
+    "no-inline-query-options": {
+      "source": "./tooling/lint-rules/no-inline-query-options",
+      "version": "1.0.0",
+      "hash": "sha256-57008cc7915807f5184b8fe253812803535b09565b9df9d0d92751b8b4e36d35"
+    },
+    "no-inline-svg-illustration": {
+      "source": "./tooling/lint-rules/no-inline-svg-illustration",
+      "version": "1.0.0",
+      "hash": "sha256-58d4766cf70d30ccf5e18dd2b05cc3817b49998eeac1240f4d19c929ae94ce28"
+    },
     "no-let": {
       "source": "./tooling/lint-rules/no-let",
       "version": "1.0.0",
       "hash": "sha256-9aa4176c2b60d9f50ab7a1357e901c5631357efa50a237afd5fd27994338bbe8"
+    },
+    "no-mock-own-db": {
+      "source": "./tooling/lint-rules/no-mock-own-db",
+      "version": "1.0.0",
+      "hash": "sha256-f63c340154d090c59be0c210b6f1ac18936dbb5eb35d964d9b2206d3d3edf080"
+    },
+    "no-mock-own-module": {
+      "source": "./tooling/lint-rules/no-mock-own-module",
+      "version": "1.0.0",
+      "hash": "sha256-635a05f02ee384b3412df5fdc90eb705c988675dbd772ca0a788fa8fffdff7f1"
+    },
+    "no-process-env-write": {
+      "source": "./tooling/lint-rules/no-process-env-write",
+      "version": "1.0.0",
+      "hash": "sha256-d8781d1d2585125da13f00c94fe8cd718d8b1f7027126101059405308f582a6f"
     },
     "no-promise-catch": {
       "source": "./tooling/lint-rules/no-promise-catch",
@@ -51,6 +126,21 @@
       "version": "1.0.0",
       "hash": "sha256-24270eb437fb1968a4c2d86d7e95dbdd1ae35296f4c89353ed4b3e5458c87960"
     },
+    "no-restyled-primitive": {
+      "source": "./tooling/lint-rules/no-restyled-primitive",
+      "version": "1.0.0",
+      "hash": "sha256-f5dfe312895cd5384829eeeef86cbd6865113201529c5e848efc539cfd35feb6"
+    },
+    "no-shadow-on-surface": {
+      "source": "./tooling/lint-rules/no-shadow-on-surface",
+      "version": "1.0.0",
+      "hash": "sha256-cd0dddcbd314294632cefd148612f366f8229a8a79cf01ee038c664a593f6f09"
+    },
+    "no-single-use-function": {
+      "source": "./tooling/lint-rules/no-single-use-function",
+      "version": "1.0.0",
+      "hash": "sha256-11fa1a0e9253e83482f4cd331cbfd507595edf0e406210d19790d2bc7b477071"
+    },
     "no-throw": {
       "source": "./tooling/lint-rules/no-throw",
       "version": "1.0.0",
@@ -60,6 +150,11 @@
       "source": "./tooling/lint-rules/no-try",
       "version": "1.0.0",
       "hash": "sha256-50e5a96211c75e5d995bc95cd18b794da823e21b0fc0415abb97a61797faaf1f"
+    },
+    "no-types-file": {
+      "source": "./tooling/lint-rules/no-types-file",
+      "version": "1.0.0",
+      "hash": "sha256-222fe6e4f7bacde49cbcdbe1b05195ebc0485461f28c217ab4f6923df4be11f5"
     },
     "no-unchecked-cast": {
       "source": "lintrules/no-unchecked-cast",
@@ -71,10 +166,65 @@
       "version": "1.0.0",
       "hash": "sha256-8b121405c52cecd1ec89eafd84375391ab48f1072ea69c74cd7b7281dd3026ca"
     },
+    "no-unsafe-db-import": {
+      "source": "./tooling/lint-rules/no-unsafe-db-import",
+      "version": "1.0.0",
+      "hash": "sha256-1ccb22d4b1d27b7183978b2420c940033a98ac21b1844da0589d2127f3ef0351"
+    },
+    "no-unsafe-raw-query": {
+      "source": "./tooling/lint-rules/no-unsafe-raw-query",
+      "version": "1.0.0",
+      "hash": "sha256-98581ee6d9552ad96d158c72de90c0f4e2ff3d70327f2e211c62e16932345b18"
+    },
+    "no-vague-name": {
+      "source": "./tooling/lint-rules/no-vague-name",
+      "version": "1.0.0",
+      "hash": "sha256-4d3d493a43d72029e80b71a6f4a26e43c6bd39fa5f9b1353cfb832195d044048"
+    },
+    "one-value-export-per-file": {
+      "source": "./tooling/lint-rules/one-value-export-per-file",
+      "version": "1.0.0",
+      "hash": "sha256-222218fdf128c614e6da5c024daeafcb6ac8af8e4aad4e7083c0eb59a8a25707"
+    },
     "prefer-stub-env": {
       "source": "lintrules/prefer-stub-env",
       "version": "1.1.0",
       "hash": "sha256-8396b15cc320d9f090ab98c81a4d8978fbf24b9a2ebb2ef47f685ffde452d37c"
+    },
+    "prefetch-needs-hydrate": {
+      "source": "./tooling/lint-rules/prefetch-needs-hydrate",
+      "version": "1.0.0",
+      "hash": "sha256-e6140745a8f38c7455a48fa0a2bcc5bfbc75a4245ebd47232d88fd67a566b23f"
+    },
+    "pure-query-file": {
+      "source": "./tooling/lint-rules/pure-query-file",
+      "version": "1.0.0",
+      "hash": "sha256-2616ff066dbdb3b5286cc73894bb10585015db335fa76302a2e9a23099b66546"
+    },
+    "require-colocated-query-file": {
+      "source": "./tooling/lint-rules/require-colocated-query-file",
+      "version": "1.0.0",
+      "hash": "sha256-81dd6fcd61035948296203fdea851c8a2ad1c49c733672fa3f20deea7f29721d"
+    },
+    "require-colocated-skeleton": {
+      "source": "./tooling/lint-rules/require-colocated-skeleton",
+      "version": "1.0.0",
+      "hash": "sha256-1d265b21d4dbb38a7170ab768d51867596718112fc50585720da35cc1de906d2"
+    },
+    "require-prisma-select": {
+      "source": "./tooling/lint-rules/require-prisma-select",
+      "version": "1.0.0",
+      "hash": "sha256-22b40c4a5cbf73abcaad89d777dad6c2e8d6ad6ae7a3ed8864540e3b51581469"
+    },
+    "single-prisma-client": {
+      "source": "./tooling/lint-rules/single-prisma-client",
+      "version": "1.0.0",
+      "hash": "sha256-4fcf4ba8948e5ac4b58c1f12e3d77bf83161dc7361781cfad4e7bb706651aa3a"
+    },
+    "theme-radius": {
+      "source": "./tooling/lint-rules/theme-radius",
+      "version": "1.0.0",
+      "hash": "sha256-58e3e2d976d21f3a3f913a4d1547028d3b66e66878402698ef5b62edb65118e1"
     }
   }
 }

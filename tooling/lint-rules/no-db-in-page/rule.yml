@@ -1,0 +1,29 @@
+utils:
+  db-source:
+    kind: string
+    regex: (server/db|@prisma/client|generated/prisma)(/index)?["']$
+rule:
+  any:
+    - kind: import_statement
+      has:
+        field: source
+        matches: db-source
+      not:
+        regex: ^import\s+type\b
+    - kind: export_statement
+      has:
+        field: source
+        matches: db-source
+    - kind: call_expression
+      all:
+        - has:
+            field: function
+            kind: import
+        - has:
+            field: arguments
+            has:
+              matches: db-source
+    - kind: new_expression
+      has:
+        field: constructor
+        regex: ^PrismaClient$

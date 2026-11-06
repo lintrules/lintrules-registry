@@ -1,0 +1,11 @@
+{
+  "id": "no-arbitrary-tailwind-value",
+  "version": "1.0.0",
+  "summary": "No Tailwind arbitrary values such as w-[37px] or text-[#fff] in class names; use the theme's scale.",
+  "guards": "Agents matching a mock pixel for pixel with bracket values, which bypasses the spacing, type and color scales and makes every screen slightly different.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Arbitrary Tailwind value. Use a value from the theme scale (w-9, text-sm, text-primary); if the design needs a new step, add a token in src/styles/globals.css.",
+  "license": "MIT",
+  "tags": ["design-system", "tailwind", "theme"]
+}

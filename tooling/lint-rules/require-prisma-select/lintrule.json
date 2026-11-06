@@ -1,0 +1,11 @@
+{
+  "id": "require-prisma-select",
+  "version": "1.0.0",
+  "summary": "Prisma create, update and upsert calls pass a select.",
+  "guards": "Agents writing a Prisma create or update that returns the whole row, sending secret or unused columns back over the wire.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Prisma create/update/upsert returns the full record by default. Add a select with only the fields you need, or select: { id: true } if the result is unused.",
+  "license": "MIT",
+  "tags": ["prisma", "database"]
+}

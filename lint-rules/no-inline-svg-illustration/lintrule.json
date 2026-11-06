@@ -1,0 +1,11 @@
+{
+  "id": "no-inline-svg-illustration",
+  "version": "1.0.0",
+  "summary": "No inline <svg> with <path> drawing data in components; import committed .svg illustrations or use the icon library.",
+  "guards": "Agents pasting hundreds of lines of path data into a component, which bloats the bundle, hides the artwork from designers and drifts from the shared illustration set.",
+  "languages": ["Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Inline SVG drawing. Commit illustrations as .svg files under src/components/garden/illustrations and import them; take small icons from the icon library.",
+  "license": "MIT",
+  "tags": ["design-system", "react", "assets"]
+}

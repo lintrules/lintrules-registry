@@ -1,0 +1,13 @@
+rule:
+  any:
+    - any:
+        - kind: jsx_opening_element
+        - kind: jsx_self_closing_element
+      regex: shadow
+      has:
+        kind: jsx_attribute
+        has:
+          kind: property_identifier
+          regex: ^className$
+    - kind: string_fragment
+      regex: bg-card

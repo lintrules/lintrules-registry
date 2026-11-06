@@ -1,0 +1,16 @@
+rule:
+  kind: string_fragment
+  regex: \[
+  any:
+    - inside:
+        stopBy: end
+        kind: jsx_attribute
+        has:
+          kind: property_identifier
+          regex: ^className$
+    - inside:
+        stopBy: end
+        kind: call_expression
+        has:
+          field: function
+          regex: ^(cn|clsx|cx|cva|tv|twMerge|twJoin)$

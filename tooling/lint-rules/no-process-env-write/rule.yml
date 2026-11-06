@@ -1,0 +1,18 @@
+utils:
+  env:
+    any:
+      - pattern: process.env
+      - kind: member_expression
+        has: { field: object, pattern: process.env }
+      - kind: subscript_expression
+        has: { field: object, pattern: process.env }
+rule:
+  any:
+    - kind: assignment_expression
+      has: { field: left, matches: env }
+    - kind: augmented_assignment_expression
+      has: { field: left, matches: env }
+    - kind: unary_expression
+      regex: ^delete\b
+      has: { field: argument, matches: env }
+    - pattern: Object.assign(process.env, $$$REST)

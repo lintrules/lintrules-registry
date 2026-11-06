@@ -1,0 +1,20 @@
+rule:
+  kind: jsx_opening_element
+  has:
+    field: name
+    regex: ^svg$
+  inside:
+    kind: jsx_element
+    has:
+      stopBy: end
+      kind: jsx_attribute
+      has:
+        kind: property_identifier
+        regex: ^d$
+      inside:
+        any:
+          - kind: jsx_self_closing_element
+          - kind: jsx_opening_element
+        has:
+          field: name
+          regex: ^path$

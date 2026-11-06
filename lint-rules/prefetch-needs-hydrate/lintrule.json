@@ -1,0 +1,12 @@
+{
+  "id": "prefetch-needs-hydrate",
+  "version": "1.0.0",
+  "summary": "A page that calls prefetch renders <HydrateClient> so the warmed cache reaches the client.",
+  "guards": "Agents prefetching in a page but never wrapping the tree in HydrateClient, so the server work is thrown away and the client fetches again.",
+  "languages": ["Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "This page calls prefetch() but never renders <HydrateClient>, so the warmed cache never reaches the client. Wrap the tree in <HydrateClient>.",
+  "license": "MIT",
+  "tags": ["trpc", "tanstack-query", "nextjs", "data-fetching"]
+}

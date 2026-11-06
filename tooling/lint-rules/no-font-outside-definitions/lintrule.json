@@ -1,0 +1,12 @@
+{
+  "id": "no-font-outside-definitions",
+  "version": "1.0.0",
+  "summary": "Fonts are loaded and named only in src/styles/fonts.ts.",
+  "guards": "Agents importing next/font, adding @font-face, a Google Fonts link or a fontFamily wherever a screen needs a typeface, so pages load extra fonts and drift from the type system.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "helpers": ["filePath"],
+  "message": "Fonts live in src/styles/fonts.ts. Define the font there and use its theme class (font-sans, font-heading) instead of loading or naming a font here.",
+  "license": "MIT",
+  "tags": ["design-system", "nextjs", "typography"]
+}

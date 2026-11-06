@@ -29,7 +29,7 @@ jobs:
         if: matrix.task != 'test'
       - name: Unit and contract tests
         if: matrix.task == 'test'
-        run: pnpm test && pnpm --filter lintrules test
+        run: pnpm test && pnpm --filter lintrules test && pnpm lint-rules:test
       - name: CLI contract is up to date
         if: matrix.task == 'typecheck'
         run: |

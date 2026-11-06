@@ -1,0 +1,11 @@
+{
+  "id": "no-process-env-write",
+  "version": "1.0.0",
+  "summary": "Tests change env vars only through vi.stubEnv, never by writing process.env.",
+  "guards": "Agents setting process.env in a test, which leaks into later tests and turns = undefined into the string \"undefined\".",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Don't write process.env in a test: it leaks into the next test. Use vi.stubEnv, which vitest undoes with unstubEnvs.",
+  "license": "MIT",
+  "tags": ["testing", "vitest"]
+}

@@ -16,14 +16,14 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const UPDATE_REMEDY = "update lintrules (npm i -g lintrules) and retry";
 
 const upstream = (status: number, error: unknown): CliError => {
-  const data = field(error, "data");
-  const appError = field(data, "appError");
+  const body = field(error, "data");
+  const appError = field(body, "appError");
   const message = field(appError, "message");
   const remedy = field(field(appError, "fields"), "remedy");
   const what = typeof message === "string" ? message : `the registry answered ${status}`;
   const fix = Array.isArray(remedy) && typeof remedy[0] === "string" ? remedy[0] : undefined;
   const base = { what, httpStatus: status };
-  switch (field(appError, "_tag") ?? field(data, "code")) {
+  switch (field(appError, "_tag") ?? field(body, "code")) {
     case "NotFound":
     case "NOT_FOUND":
       return cliErr("Upstream", { ...base, code: "api.not_found", remedy: fix ?? "check the owner, rule name and version" });

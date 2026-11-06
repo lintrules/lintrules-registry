@@ -1,0 +1,11 @@
+{
+  "id": "no-unsafe-raw-query",
+  "version": "1.0.0",
+  "summary": "No Prisma $queryRaw, $executeRaw or their Unsafe variants; use TypedSQL.",
+  "guards": "Agents dropping to raw SQL with string-built queries that invite injection and rows typed only by a hand-written assertion.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Raw SQL is injection-prone or hand-typed. Write the query as a TypedSQL file in prisma/sql/ and call $queryRawTyped so row types come from the database.",
+  "license": "MIT",
+  "tags": ["prisma", "database", "security"]
+}

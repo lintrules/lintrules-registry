@@ -1,0 +1,15 @@
+rule:
+  any:
+    - kind: jsx_attribute
+      has:
+        kind: property_identifier
+        regex: ^className$
+      inside:
+        any:
+          - kind: jsx_opening_element
+          - kind: jsx_self_closing_element
+        has:
+          field: name
+          regex: ^(div|section|article|aside|li)$
+    - kind: string_fragment
+      regex: bg-card

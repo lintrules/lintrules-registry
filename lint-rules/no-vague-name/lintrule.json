@@ -1,0 +1,11 @@
+{
+  "id": "no-vague-name",
+  "version": "1.0.0",
+  "summary": "Don't name a variable, parameter or function data, info, item, helper, utils, manager, temp or a similar placeholder.",
+  "guards": "Agents naming values after their shape (data, item, temp) instead of what they hold, so readers have to trace the source to learn what it is.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "This name doesn't say what the value is. Name it after the model, field or provider object it holds, like `projects`, `invoiceTotal` or `githubUser`.",
+  "license": "MIT",
+  "tags": ["naming", "house-style"]
+}

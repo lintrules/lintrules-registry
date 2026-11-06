@@ -12,11 +12,6 @@ import { join } from "node:path";
 import { projectPaths } from "../_utils/project-paths.js";
 import { ruleFolder } from "../_utils/rule-files.js";
 
-const localHash = async (cwd: string, id: string) => {
-  const read = await ruleFolder.read(join(projectPaths(cwd).rulesDir, id));
-  return read.ok ? ruleFolder.hash(read.value) : null;
-};
-
 const update = updateOptions.handle(async ({ ids, yes }, cwd: string): Promise<Result<void, CliError>> => {
   const lock = await lockFile.read(cwd);
   if (!lock.ok) return lock;
@@ -33,7 +28,8 @@ const update = updateOptions.handle(async ({ ids, yes }, cwd: string): Promise<R
     const entry = lock.value.rules[id]!;
     const latest = await resolveRule(cwd, entry.source);
     if (!latest.ok) return latest;
-    const edited = (await localHash(cwd, id)) !== entry.hash;
+    const local = await ruleFolder.read(join(projectPaths(cwd).rulesDir, id));
+    const edited = (local.ok ? ruleFolder.hash(local.value) : null) !== entry.hash;
     if (latest.value.hash === entry.hash && !edited) out.success(`${id}@${entry.version} is up to date`);
     else {
       if (edited) out.warn(`lint-rules/${id} changed since it was installed; updating replaces those edits`);

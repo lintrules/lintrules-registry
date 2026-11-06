@@ -1,0 +1,11 @@
+{
+  "id": "no-shadow-on-surface",
+  "version": "1.0.0",
+  "summary": "No shadow-* classes on a Card or any card or surface styled element; shadows are for floating layers only.",
+  "guards": "Agents adding shadow-sm or shadow-lg to cards and panels by habit, which breaks a flat brand where only popovers, menus, dialogs, tooltips and toasts float.",
+  "languages": ["TypeScript", "Tsx"],
+  "linters": ["eslint", "oxlint"],
+  "message": "Surfaces are flat. Remove the shadow and separate with border or bg-muted; shadows belong only on popovers, dropdowns, dialogs, tooltips and toasts.",
+  "license": "MIT",
+  "tags": ["design-system", "tailwind", "brand"]
+}

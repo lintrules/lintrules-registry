@@ -6,7 +6,7 @@ import lintrules from "@lintrules/eslint-plugin";
 export default tseslint.config(
   { ignores: [".next", "next-env.d.ts", "registry-data", "lint-rules", "tooling", "**/dist", "**/_generated"] },
   {
-    files: ["packages/cli/src/**/*.ts"],
+    files: ["src/**/*.{ts,tsx}", "packages/cli/src/**/*.ts", "scripts/**/*.ts"],
     ignores: ["**/*.test.ts", "packages/cli/src/_test/**"],
     plugins: { lintrules },
     languageOptions: {
