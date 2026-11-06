@@ -29,16 +29,18 @@ model Publisher {
   rules     Rule[]
 }
 
+// A rule is one folder under lint-rules/ in a public GitHub repo: <publisher>/<repo>/<name>.
 model Rule {
   id          String        @id @default(cuid())
   publisherId String
   publisher   Publisher     @relation(fields: [publisherId], references: [id], onDelete: Restrict)
+  repo        String
   name        String
   createdAt   DateTime      @default(now())
   versions    RuleVersion[]
   publishJobs PublishJob[]
 
-  @@unique([publisherId, name])
+  @@unique([publisherId, repo, name])
 }
 
 // A trigger in the migration rejects any change to a valid row's content columns.
@@ -50,6 +52,10 @@ model RuleVersion {
   manifest  Json
   status    VersionStatus @default(pending)
   blobKey   String
+  // The commit it was first indexed from, the linters it passed on, and why it was rejected.
+  commitSha String?
+  checks    Json?
+  problems  String[]      @default([])
   createdAt DateTime      @default(now())
 
   @@id([ruleId, version])
@@ -69,4 +75,16 @@ model PublishJob {
   updatedAt DateTime         @updatedAt
 
   @@index([owner, name])
+}
+
+// One row per commit the registry has indexed, with what happened to each rule folder in it.
+// Commits never change, so a commit with a row here is never fetched again.
+model IndexedCommit {
+  owner     String
+  repo      String
+  sha       String
+  results   Json
+  createdAt DateTime @default(now())
+
+  @@id([owner, repo, sha])
 }
