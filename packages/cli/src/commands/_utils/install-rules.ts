@@ -6,7 +6,7 @@ import { projectPaths } from "./project-paths.js";
 import type { resolveRule } from "./resolve-rule.js";
 import { ruleFolder } from "./rule-files.js";
 
-type Resolved = Extract<Awaited<ReturnType<typeof resolveRule>>, { ok: true }>["value"];
+type Resolved = Extract<Awaited<ReturnType<typeof resolveRule>>, { ok: true }>["value"][number];
 
 // Writes each rule's folder, then records it in the lock file.
 const installRules = async (cwd: string, rules: readonly Resolved[]): Promise<Result<void, CliError>> => {

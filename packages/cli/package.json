@@ -1,6 +1,6 @@
 {
   "name": "lintrules",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Install and share lint rules for agentic engineering",
   "type": "module",
   "license": "UNLICENSED",

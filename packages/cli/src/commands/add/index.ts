@@ -13,12 +13,14 @@ const add = addOptions.handle(async ({ refs, yes }, cwd: string): Promise<Result
   if (!lock.ok) return lock;
   const resolved = [];
   for (const ref of refs) {
-    const rule = await resolveRule(cwd, ref);
-    if (!rule.ok) return rule;
-    const installed = lock.value.rules[rule.value.id];
-    if (installed)
-      return err(cliErr("Usage", { code: "add.already_installed", what: `${rule.value.id} is already installed from ${installed.source}`, remedy: `run \`lintrules update ${rule.value.id}\`, or \`lintrules remove ${rule.value.id}\` first` }));
-    resolved.push(rule.value);
+    const rules = await resolveRule(cwd, ref);
+    if (!rules.ok) return rules;
+    for (const rule of rules.value) {
+      const installed = lock.value.rules[rule.id] ?? resolved.find((r) => r.id === rule.id);
+      if (installed)
+        return err(cliErr("Usage", { code: "add.already_installed", what: `${rule.id} is already installed from ${installed.source}`, remedy: `run \`lintrules update ${rule.id}\`, or \`lintrules remove ${rule.id}\` first` }));
+      resolved.push(rule);
+    }
   }
 
   for (const rule of resolved) {

@@ -8,13 +8,57 @@ import { parseRuleRef } from "./rule-ref.js";
 import { ruleFolder } from "./rule-files.js";
 import { ruleManifestSchema } from "./rule-manifest.js";
 
-const fromRegistry = async (owner: string, name: string, version: string | undefined) => {
-  const found = await out.task(`resolving ${owner}/${name}`, () => callRegistry("resolveRule", { owner, name, ...(version ? { version } : {}) }));
+// Indexing runs the validator over every rule in the commit, so it gets far longer than a lookup.
+const INDEX_TIMEOUT_MS = 300_000;
+
+type RepoRef = { owner: string; repo: string; rule: string | undefined; version: string | undefined };
+
+const lookup = (ref: RepoRef, sha?: string) =>
+  callRegistry("resolveRule", { owner: ref.owner, repo: ref.repo, ...(ref.rule ? { rule: ref.rule } : {}), ...(ref.version ? { version: ref.version } : {}), ...(sha ? { sha } : {}) });
+
+// Asks the registry for a repo's rules at its default branch head. A commit it has never seen is
+// indexed first: fetched from GitHub and validated on the server, then looked up again by its sha.
+const fromRegistry = async (ref: RepoRef) => {
+  const name = `${ref.owner}/${ref.repo}${ref.rule ? `/${ref.rule}` : ""}`;
+  const first = await out.task(`resolving ${name}`, () => lookup(ref));
+  if (!first.ok) return first;
+  const found = await (async () => {
+    if (first.value.indexed) return first;
+    out.step(`indexing ${ref.owner}/${ref.repo}@${first.value.sha.slice(0, 7)}`);
+    const indexed = await out.task("validating its rules", () =>
+      callRegistry("indexRule", { owner: ref.owner, repo: ref.repo, sha: first.value.sha }, { timeoutMs: INDEX_TIMEOUT_MS }),
+    );
+    if (!indexed.ok) return indexed;
+    return lookup(ref, first.value.sha);
+  })();
   if (!found.ok) return found;
-  const { files: ruleFiles, hash, manifest } = found.value;
-  if (ruleFolder.hash(ruleFiles) !== hash)
-    return err(cliErr("Integrity", { code: "rule.hash_mismatch", what: `${owner}/${name}@${found.value.version} does not match its published hash`, remedy: "retry; if it happens again, do not install this rule and report it" }));
-  return ok({ id: manifest.id, version: found.value.version, source: `${owner}/${name}`, hash, files: ruleFiles, manifest: { ...manifest, version: found.value.version } });
+  const { rules, rejected } = found.value;
+  for (const r of rejected) {
+    out.warn(`${ref.owner}/${ref.repo}/${r.rule}${r.version ? `@${r.version}` : ""} did not pass validation, so it is not listed`);
+    for (const p of r.problems) out.info(p, { indent: 1 });
+  }
+  if (rules.length === 0)
+    return err(
+      cliErr("Upstream", {
+        code: "rule.rejected",
+        what: ref.rule ? `${name} did not pass validation` : `${name} has no rule that passed validation`,
+        remedy: "fix what is listed above in the repo and push; `lintrules test` shows the same report locally",
+      }),
+    );
+  const resolved = [];
+  for (const rule of rules) {
+    if (ruleFolder.hash(rule.files) !== rule.hash)
+      return err(cliErr("Integrity", { code: "rule.hash_mismatch", what: `${ref.owner}/${ref.repo}/${rule.name}@${rule.version} does not match its published hash`, remedy: "retry; if it happens again, do not install this rule and report it" }));
+    resolved.push({
+      id: rule.manifest.id,
+      version: rule.version,
+      source: `${ref.owner}/${ref.repo}/${rule.name}`,
+      hash: rule.hash,
+      files: rule.files,
+      manifest: { ...rule.manifest, version: rule.version },
+    });
+  }
+  return ok(resolved);
 };
 
 const fromPath = async (cwd: string, path: string) => {
@@ -27,18 +71,19 @@ const fromPath = async (cwd: string, path: string) => {
   if (!manifest?.success)
     return err(cliErr("Usage", { code: "rule.no_manifest", what: `${path} is not a rule folder`, path: dir, remedy: "point at a folder with a valid lintrule.json, or run `lintrules test` on it" }));
   const source = relative(cwd, dir).split(sep).join("/") || ".";
-  return ok({ id: manifest.data.id, version: manifest.data.version, source: source.startsWith(".") ? source : `./${source}`, hash: ruleFolder.hash(read.value), files: read.value, manifest: manifest.data });
+  return ok([{ id: manifest.data.id, version: manifest.data.version, source: source.startsWith(".") ? source : `./${source}`, hash: ruleFolder.hash(read.value), files: read.value, manifest: manifest.data }]);
 };
 
-type Resolved = Extract<Awaited<ReturnType<typeof fromPath>>, { ok: true }>["value"];
+type Resolved = Extract<Awaited<ReturnType<typeof fromPath>>, { ok: true }>["value"][number];
 
-// A registry ref resolves through the API and is checked against its published hash;
-// a path is read from disk as it is.
-const resolveRule = async (cwd: string, ref: string, version?: string): Promise<Result<Resolved, CliError>> => {
+// A registry ref resolves through the API (one rule, or every rule in the repo) and each is checked
+// against its published hash; a path is read from disk as it is.
+const resolveRule = async (cwd: string, ref: string): Promise<Result<Resolved[], CliError>> => {
   const parsed = parseRuleRef(ref);
-  if (!parsed) return err(cliErr("Usage", { code: "rule.bad_ref", what: `"${ref}" is not a rule`, remedy: "use owner/name, owner/name@1.2.0, or a path such as ./rules/my-rule" }));
+  if (!parsed)
+    return err(cliErr("Usage", { code: "rule.bad_ref", what: `"${ref}" is not a rule`, remedy: "use owner/repo, owner/repo/rule, owner/repo/rule@1.2.0, or a path such as ./rules/my-rule" }));
   if (parsed.kind === "path") return fromPath(cwd, parsed.path);
-  return fromRegistry(parsed.owner, parsed.name, version ?? parsed.version);
+  return fromRegistry(parsed);
 };
 
 export { resolveRule };
