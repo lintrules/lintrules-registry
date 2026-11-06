@@ -36,18 +36,22 @@ const upstream = (status: number, error: unknown): CliError => {
 };
 
 // Every registry call goes through here: the input is checked against the generated contract, every
-// failure becomes a CliError, and the output is parsed before anyone reads it.
+// failure becomes a CliError, and the output is parsed before anyone reads it. A `cacheable` call is a
+// GET with the input in the URL, so the CDN can answer it; everything else is a POST.
 const callRegistry = async <N extends Name>(
   name: N,
   input: z.input<Procedures[N]["input"]>,
-  opts: { timeoutMs?: number } = {},
+  opts: { timeoutMs?: number; cacheable?: boolean } = {},
 ): Promise<Result<z.output<Procedures[N]["output"]>, CliError>> => {
-  const res = await httpJson(`${registryUrl()}/api/cli/trpc/${name}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-lintrules-cli-version": cliVersion },
-    body: JSON.stringify({ json: input }),
-    timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-  });
+  const envelope = JSON.stringify({ json: input });
+  const url = `${registryUrl()}/api/cli/trpc/${name}`;
+  const headers = { "x-lintrules-cli-version": cliVersion };
+  const res = await httpJson(
+    opts.cacheable ? `${url}?input=${encodeURIComponent(envelope)}` : url,
+    opts.cacheable
+      ? { method: "GET", headers, timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS }
+      : { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: envelope, timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS },
+  );
   if (!res.ok) {
     const remedy = networkRemedy(res.error);
     const base = { what: `could not reach the registry at ${res.error.host}`, why: res.error.detail, remedy };

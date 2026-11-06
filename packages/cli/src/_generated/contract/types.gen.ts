@@ -146,3 +146,196 @@ export type IndexRuleResponses = {
 };
 
 export type IndexRuleResponse = IndexRuleResponses[keyof IndexRuleResponses];
+
+export type SearchRulesData = {
+    body?: never;
+    path?: never;
+    query: {
+        input: {
+            q?: string;
+            owner?: string;
+            library?: string;
+            tag?: string;
+            linter?: string;
+            verified?: boolean;
+            fixKind?: 'fix' | 'suggestion' | 'none';
+            limit?: number;
+        };
+    };
+    url: '/searchRules';
+};
+
+export type SearchRulesErrors = {
+    /**
+     * Error response
+     */
+    default: {
+        error: {
+            data: {
+                appError: Omit | null;
+                code: 'PARSE_ERROR' | 'BAD_REQUEST' | 'INTERNAL_SERVER_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT' | 'UNAUTHORIZED' | 'PAYMENT_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_SUPPORTED' | 'TIMEOUT' | 'CONFLICT' | 'PRECONDITION_FAILED' | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UNPROCESSABLE_CONTENT' | 'PRECONDITION_REQUIRED' | 'TOO_MANY_REQUESTS' | 'CLIENT_CLOSED_REQUEST';
+                httpStatus: number;
+                path?: string;
+                stack?: string;
+            };
+            message: string;
+            code: -32700 | -32600 | -32603 | -32001 | -32002 | -32003 | -32004 | -32005 | -32008 | -32009 | -32012 | -32013 | -32015 | -32022 | -32028 | -32029 | -32099;
+        };
+    };
+};
+
+export type SearchRulesError = SearchRulesErrors[keyof SearchRulesErrors];
+
+export type SearchRulesResponses = {
+    /**
+     * Successful response
+     */
+    200: {
+        result: {
+            data: {
+                results: Array<{
+                    owner: string;
+                    repo: string;
+                    name: string;
+                    summary: string;
+                    verified: boolean;
+                    installs: number;
+                    fixKind: 'fix' | 'suggestion' | 'none';
+                    linters: Array<string>;
+                    tags: Array<string>;
+                    libraries: Array<string>;
+                }>;
+                source: 'index' | 'database';
+                partial: boolean;
+            };
+        };
+    };
+};
+
+export type SearchRulesResponse = SearchRulesResponses[keyof SearchRulesResponses];
+
+export type GetRuleData = {
+    body?: never;
+    path?: never;
+    query: {
+        input: {
+            owner: string;
+            repo: string;
+            rule: string;
+            version?: string;
+        };
+    };
+    url: '/getRule';
+};
+
+export type GetRuleErrors = {
+    /**
+     * Error response
+     */
+    default: {
+        error: {
+            data: {
+                appError: Omit | null;
+                code: 'PARSE_ERROR' | 'BAD_REQUEST' | 'INTERNAL_SERVER_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT' | 'UNAUTHORIZED' | 'PAYMENT_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_SUPPORTED' | 'TIMEOUT' | 'CONFLICT' | 'PRECONDITION_FAILED' | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UNPROCESSABLE_CONTENT' | 'PRECONDITION_REQUIRED' | 'TOO_MANY_REQUESTS' | 'CLIENT_CLOSED_REQUEST';
+                httpStatus: number;
+                path?: string;
+                stack?: string;
+            };
+            message: string;
+            code: -32700 | -32600 | -32603 | -32001 | -32002 | -32003 | -32004 | -32005 | -32008 | -32009 | -32012 | -32013 | -32015 | -32022 | -32028 | -32029 | -32099;
+        };
+    };
+};
+
+export type GetRuleError = GetRuleErrors[keyof GetRuleErrors];
+
+export type GetRuleResponses = {
+    /**
+     * Successful response
+     */
+    200: {
+        result: {
+            data: {
+                owner: string;
+                repo: string;
+                rule: string;
+                version: string;
+                hash: string;
+                publishedAt: string;
+                installs: number;
+                verified: boolean;
+                manifest: {
+                    id: string;
+                    summary: string;
+                    guards: string;
+                    languages: Array<string>;
+                    linters: Array<string>;
+                    helpers: Array<string>;
+                    fixKind: 'fix' | 'suggestion' | 'none';
+                    license: string;
+                    tags: Array<string>;
+                    libraries: Array<string>;
+                };
+                files: Array<{
+                    path: string;
+                }>;
+                versions: Array<string>;
+            };
+        };
+    };
+};
+
+export type GetRuleResponse = GetRuleResponses[keyof GetRuleResponses];
+
+export type ListVersionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        input: {
+            owner: string;
+            repo: string;
+            rule: string;
+        };
+    };
+    url: '/listVersions';
+};
+
+export type ListVersionsErrors = {
+    /**
+     * Error response
+     */
+    default: {
+        error: {
+            data: {
+                appError: Omit | null;
+                code: 'PARSE_ERROR' | 'BAD_REQUEST' | 'INTERNAL_SERVER_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT' | 'UNAUTHORIZED' | 'PAYMENT_REQUIRED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_SUPPORTED' | 'TIMEOUT' | 'CONFLICT' | 'PRECONDITION_FAILED' | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'UNPROCESSABLE_CONTENT' | 'PRECONDITION_REQUIRED' | 'TOO_MANY_REQUESTS' | 'CLIENT_CLOSED_REQUEST';
+                httpStatus: number;
+                path?: string;
+                stack?: string;
+            };
+            message: string;
+            code: -32700 | -32600 | -32603 | -32001 | -32002 | -32003 | -32004 | -32005 | -32008 | -32009 | -32012 | -32013 | -32015 | -32022 | -32028 | -32029 | -32099;
+        };
+    };
+};
+
+export type ListVersionsError = ListVersionsErrors[keyof ListVersionsErrors];
+
+export type ListVersionsResponses = {
+    /**
+     * Successful response
+     */
+    200: {
+        result: {
+            data: {
+                versions: Array<{
+                    version: string;
+                    hash: string;
+                    publishedAt: string;
+                }>;
+            };
+        };
+    };
+};
+
+export type ListVersionsResponse = ListVersionsResponses[keyof ListVersionsResponses];

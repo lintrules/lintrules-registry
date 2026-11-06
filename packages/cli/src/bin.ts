@@ -6,9 +6,11 @@ import { cliInput } from "./core/run/cli-input.js";
 import { run } from "./core/run/run.js";
 import { cliVersion } from "./core/system/cli-version.js";
 import { addOptions } from "./commands/add/add.options.js";
+import { infoOptions } from "./commands/info/info.options.js";
 import { initOptions } from "./commands/init/init.options.js";
 import { listOptions } from "./commands/list/list.options.js";
 import { removeOptions } from "./commands/remove/remove.options.js";
+import { searchOptions } from "./commands/search/search.options.js";
 import { testOptions } from "./commands/test/test.options.js";
 import { updateOptions } from "./commands/update/update.options.js";
 
@@ -29,6 +31,12 @@ cliInput.command(cli, "remove [...ids]", "Remove installed rules", removeOptions
 );
 cliInput.command(cli, "list", "List installed rules and whether their files changed", listOptions, (input) =>
   run(async () => (await import("./commands/list/index.js")).list(input, cwd)),
+);
+cliInput.command(cli, "search [...words]", "Search the registry for rules", searchOptions, (input) =>
+  run(async () => (await import("./commands/search/index.js")).search(input, cwd)),
+);
+cliInput.command(cli, "info [ref]", "Show what a registry rule can touch before you plant it", infoOptions, (input) =>
+  run(async () => (await import("./commands/info/index.js")).showRule(input, cwd)),
 );
 cliInput.command(cli, "test [...targets]", "Run rules' fixtures on every linter they list", testOptions, (input) =>
   run(async () => (await import("./commands/test/index.js")).test(input, cwd)),
