@@ -84,6 +84,7 @@ export default defineConfig({
       },
     },
     { files: ["src/env.ts"], rules: { "node/no-process-env": "off" } },
+    { files: ["src/components/prefetch-link.tsx"], rules: { "no-restricted-imports": "off" } },
     {
       // The vendored shadcn primitives are where raw styling is allowed to live.
       files: ["src/components/ui/**"],
@@ -179,6 +180,7 @@ export default defineConfig({
       rules: {
         "node/no-process-env": "off",
         "lintrules/require-prisma-select": "off",
+        "lintrules/no-font-outside-definitions": "off",
         "lintrules/no-mock-own-db": "error",
         "lintrules/no-mock-own-module": "error",
         "lintrules/no-hand-built-trpc-ctx": "error",

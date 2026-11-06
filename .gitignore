@@ -6,3 +6,5 @@ dist
 !.env.example
 /registry-data
 .vercel
+/test-results
+/playwright-report
