@@ -1,0 +1,50 @@
+name: Install sync
+
+# Vercel Hobby runs crons at most daily, so the 15 minute install sync is called from here. The
+# nightly drift check stays a Vercel cron (vercel.json). Each target skips, saying why, until its
+# CRON_SECRET is in Doppler lintrules-ci/github.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: install-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: production
+            url: https://lintrules.sh
+            secret: CRON_SECRET_PRODUCTION
+          - target: staging
+            url: https://staging.lintrules.sh
+            secret: CRON_SECRET_STAGING
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch secrets from Doppler (OIDC)
+        id: doppler
+        uses: dopplerhq/secrets-fetch-action@v2.0.0
+        with:
+          auth-method: oidc
+          doppler-identity-id: ${{ secrets.DOPPLER_IDENTITY }}
+          doppler-project: lintrules-ci
+          doppler-config: github
+      - name: Call /api/cron/install-sync on ${{ matrix.target }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::notice::${{ matrix.secret }} is not in Doppler lintrules-ci/github, so ${{ matrix.target }} is not synced."
+            exit 0
+          fi
+          curl -fsS --max-time 120 -H "Authorization: Bearer $CRON_SECRET" "${{ matrix.url }}/api/cron/install-sync"
+        env:
+          CRON_SECRET: ${{ steps.doppler.outputs[matrix.secret] }}

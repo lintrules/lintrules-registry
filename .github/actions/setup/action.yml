@@ -28,6 +28,19 @@ outputs:
   github-app-installation-id:
     description: GITHUB_APP_INSTALLATION_ID from Doppler
     value: ${{ steps.doppler.outputs.GITHUB_APP_INSTALLATION_ID }}
+  # For deploy.yml. The token is scoped to the your-vercel-scope Vercel scope only.
+  vercel-token:
+    description: VERCEL_TOKEN from Doppler
+    value: ${{ steps.doppler.outputs.VERCEL_TOKEN }}
+  vercel-org-id:
+    description: VERCEL_ORG_ID from Doppler
+    value: ${{ steps.doppler.outputs.VERCEL_ORG_ID }}
+  vercel-project-id:
+    description: VERCEL_PROJECT_ID from Doppler
+    value: ${{ steps.doppler.outputs.VERCEL_PROJECT_ID }}
+  vercel-automation-bypass-secret:
+    description: VERCEL_AUTOMATION_BYPASS_SECRET from Doppler, empty while previews are unprotected
+    value: ${{ steps.doppler.outputs.VERCEL_AUTOMATION_BYPASS_SECRET }}
 runs:
   using: composite
   steps:
