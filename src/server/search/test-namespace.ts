@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { fromPromise } from "../result/from-promise";
 import { err, ok } from "../result/result";
+import { missingNamespace } from "./missing-namespace";
 import { searchNamespace } from "./turbopuffer";
 
 const TEST_PREFIX = "rules-test-";
@@ -16,8 +17,7 @@ export const testNamespace = (runId: string = `${Date.now().toString(36)}-${rand
     ns,
     drop: async () => {
       const dropped = await fromPromise(ns.deleteAll());
-      // A namespace that was never written does not exist, which is what drop wants.
-      return dropped.ok || (typeof dropped.error === "object" && dropped.error !== null && "status" in dropped.error && dropped.error.status === 404);
+      return dropped.ok || missingNamespace(dropped.error);
     },
   });
 };

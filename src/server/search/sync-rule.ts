@@ -3,6 +3,7 @@ import type { AppError } from "../result/app-error";
 import { fromPromise } from "../result/from-promise";
 import { err, ok, type Result } from "../result/result";
 import { listedRules } from "./listed-rules";
+import { missingNamespace } from "./missing-namespace";
 import { searchFailure } from "./search-failure";
 import { searchSchema } from "./search-schema";
 import type { searchNamespace } from "./turbopuffer";
@@ -21,5 +22,8 @@ export const syncRule = async (db: PrismaClient, ns: Namespace, rule: { owner: s
       ? ns.write({ upsert_rows: [toSearchRow(listed, Date.now())], schema: searchSchema })
       : ns.write({ delete_by_filter: ["ref", "Eq", `${rule.owner}/${rule.name}`] }),
   );
-  return written.ok ? ok({ listed: Boolean(listed) }) : err(searchFailure(`sync ${rule.owner}/${rule.name}`, written.error));
+  // Deleting from a namespace that was never written has nothing to delete.
+  return written.ok || (!listed && missingNamespace(written.error))
+    ? ok({ listed: Boolean(listed) })
+    : err(searchFailure(`sync ${rule.owner}/${rule.name}`, written.error));
 };

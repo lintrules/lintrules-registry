@@ -3,6 +3,7 @@ import type { AppError } from "../result/app-error";
 import { fromPromise } from "../result/from-promise";
 import { err, ok, type Result } from "../result/result";
 import { listedRules } from "./listed-rules";
+import { missingNamespace } from "./missing-namespace";
 import { searchFailure } from "./search-failure";
 import { searchSchema } from "./search-schema";
 import type { searchNamespace } from "./turbopuffer";
@@ -30,6 +31,6 @@ export const reindexSearch = async (db: PrismaClient, ns: Namespace): Promise<Re
   const upserted = await writePages(db, ns, startedAt, undefined, 0);
   if (!upserted.ok) return upserted;
   const swept = await fromPromise(ns.write({ delete_by_filter: ["synced_at", "Lt", startedAt] }));
-  if (!swept.ok) return err(searchFailure("delete stale rows", swept.error));
-  return ok({ upserted: upserted.value, deleted: swept.value.rows_deleted ?? 0 });
+  if (!swept.ok && !missingNamespace(swept.error)) return err(searchFailure("delete stale rows", swept.error));
+  return ok({ upserted: upserted.value, deleted: swept.ok ? (swept.value.rows_deleted ?? 0) : 0 });
 };
