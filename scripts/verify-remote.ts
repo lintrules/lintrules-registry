@@ -32,7 +32,8 @@ const timed = async (path: string, init: RequestInit = {}) => {
 };
 
 const health = await timed("/api/health");
-if (health.res.status === 401 || health.res.status === 403) {
+// Vercel Authentication answers 401 to API calls and redirects page loads to its login.
+if ([401, 403].includes(health.res.status) || (health.res.status === 302 && /vercel\.com\/(sso|login)/.test(health.res.headers.get("location") ?? ""))) {
   check("reach the deploy", false, `HTTP ${health.res.status}: the deploy is protected and VERCEL_AUTOMATION_BYPASS_SECRET is ${bypass ? "wrong" : "not set"}`);
 } else {
   const sha = /"sha":"([^"]+)"/.exec(health.body)?.[1] ?? "none";
@@ -49,7 +50,7 @@ if (health.res.status === 401 || health.res.status === 403) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ json: { owner: "lintrules", repo: "lintrules", rule: "no-such-rule-verify-remote" } }),
   });
-  const answered = unknown.res.status < 500 && !unknown.body.includes("INTERNAL_SERVER_ERROR");
+  const answered = [200, 404].includes(unknown.res.status) && !unknown.body.includes("INTERNAL_SERVER_ERROR");
   check("resolveRule reaches the database", answered, `HTTP ${unknown.res.status} in ${unknown.ms} ms${answered ? "" : `: ${unknown.body.slice(0, 300)}`}`);
 
   const search = `/api/cli/trpc/searchRules?input=${encodeURIComponent(JSON.stringify({ json: { q: "no-em-dash", limit: 5 } }))}`;
