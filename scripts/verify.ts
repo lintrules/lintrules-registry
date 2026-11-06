@@ -30,7 +30,7 @@ const run = (command: string, args: readonly string[], extraEnv: Record<string, 
   });
 
 const plain = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, "");
-const vitestCount = (output: string) => /Tests\s+(\d+ passed[^\n]*)/.exec(plain(output))?.[1]?.trim() ?? "no count";
+const vitestCount = (output: string) => /Tests\s+(\d+ passed[^\n]*)/.exec(plain(output))?.[1]?.trim().replaceAll(" | ", ", ") ?? "no count";
 const playwrightCount = (output: string) => /(\d+ passed)/.exec(plain(output))?.[1] ?? "no count";
 
 const step = async (name: string, body: () => Promise<{ ok: boolean; detail: string }>) => {
