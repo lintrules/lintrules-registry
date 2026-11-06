@@ -24,6 +24,7 @@ concurrency:
 
 env:
   VERCEL_SCOPE: your-vercel-scope
+  VERCEL_SCOPE_ID: team_xxxxxxxx
 
 jobs:
   deploy:
@@ -49,9 +50,19 @@ jobs:
             *) echo "deploy=production" >> "$GITHUB_OUTPUT"; echo "environment=production" >> "$GITHUB_OUTPUT"; echo "prod=--prod" >> "$GITHUB_OUTPUT" ;;
           esac
       - run: npm install --global vercel@65.12.1
+      # The token is scoped to one project, so the CLI cannot look up the user to resolve --scope.
+      # Give it the slug's team id up front, and refuse any other org id.
+      - name: Resolve the Vercel scope
+        run: |
+          [ "$VERCEL_ORG_ID" = "$VERCEL_SCOPE_ID" ] || { echo "::error::VERCEL_ORG_ID is not the id of $VERCEL_SCOPE"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vercel"
+          printf '{"cachedTeamIds":{"%s":"%s"},"cachedTeamSlugs":{"%s":{"slug":"%s","savedAt":%s}}}' \
+            "$VERCEL_SCOPE" "$VERCEL_SCOPE_ID" "$VERCEL_SCOPE_ID" "$VERCEL_SCOPE" "$(date +%s000)" > "$RUNNER_TEMP/vercel/config.json"
+        env:
+          VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
       # Staging and previews share the Preview variables, and so the staging database.
       - name: Pull project settings and variables
-        run: vercel pull --yes --environment=${{ steps.kind.outputs.environment }} --scope "$VERCEL_SCOPE"
+        run: vercel pull --yes --environment=${{ steps.kind.outputs.environment }} --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel"
         env:
           VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
           VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
@@ -59,7 +70,7 @@ jobs:
       # package.json's vercel-build: check the variables, vendor the validator, migrate staging and
       # production (never a preview), then next build.
       - name: Build
-        run: vercel build ${{ steps.kind.outputs.prod }} --scope "$VERCEL_SCOPE"
+        run: vercel build ${{ steps.kind.outputs.prod }} --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel"
         env:
           VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
           VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
@@ -70,7 +81,7 @@ jobs:
       - name: Deploy the prebuilt output
         id: deploy
         run: |
-          url=$(vercel deploy --prebuilt --environment=${{ steps.kind.outputs.environment }} --scope "$VERCEL_SCOPE")
+          url=$(vercel deploy --prebuilt --environment=${{ steps.kind.outputs.environment }} --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "${{ steps.kind.outputs.deploy }}: $url" >> "$GITHUB_STEP_SUMMARY"
         env:
@@ -79,7 +90,7 @@ jobs:
           VERCEL_PROJECT_ID: ${{ steps.setup.outputs.vercel-project-id }}
       - name: Point staging.lintrules.sh at it
         if: steps.kind.outputs.deploy == 'staging'
-        run: vercel alias set "${{ steps.deploy.outputs.url }}" staging.lintrules.sh --scope "$VERCEL_SCOPE"
+        run: vercel alias set "${{ steps.deploy.outputs.url }}" staging.lintrules.sh --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel"
         env:
           VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
           VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
