@@ -2,10 +2,19 @@
 
 import * as z from "zod";
 import {
+  zGetRuleQuery,
+  zGetRuleResponse,
+  zListVersionsQuery,
+  zListVersionsResponse,
   zResolveRuleQuery,
   zResolveRuleResponse,
+  zSearchRulesQuery,
+  zSearchRulesResponse,
 } from "./zod.gen.js";
 
 export const procedures = {
   resolveRule: { input: zResolveRuleQuery.shape.input, output: zResolveRuleResponse.shape.result.shape.data },
+  searchRules: { input: zSearchRulesQuery.shape.input, output: zSearchRulesResponse.shape.result.shape.data },
+  getRule: { input: zGetRuleQuery.shape.input, output: zGetRuleResponse.shape.result.shape.data },
+  listVersions: { input: zListVersionsQuery.shape.input, output: zListVersionsResponse.shape.result.shape.data },
 } as const;
