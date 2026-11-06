@@ -75,15 +75,37 @@ const parseTree = (text: string) =>
       return { path, mode, type, sha, ...(size === "-" ? {} : { size: Number(size) }) };
     });
 
-// Answers the part of the GitHub REST API the registry reads (repo, commits, git trees and blobs)
-// from bare git repos under `root`, laid out as <owner>/<repo>.git. Tests push commits to it with
-// POST /_fixture/repos/<owner>/<repo>, and GET /_fixture/requests lists every path it was asked for.
+// The lintrules org's real GitHub id, which the 0003 migration verifies.
+const LINTRULES_ORG_ID = 352745252;
+
+// Answers the GitHub REST API the registry reads from bare git repos under `root`, as <owner>/<repo>.git.
+// Tests push with POST /_fixture/repos/<owner>/<repo>, move a login to an id with POST /_fixture/users/<login>
+// {"id": n} (a rename or a squat), and read every path asked for at GET /_fixture/requests.
 export const startGitFixtureServer = async (root: string) => {
   const requests: string[] = [];
+  // Every owner with a repo is a user; one with no id yet gets the next one, above 2^32 like new GitHub ids may be.
+  const users = new Map<string, number>([["lintrules", LINTRULES_ORG_ID]]);
+  const nextId = { value: 10_000_000_000 };
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://fixture");
     const path = decodeURIComponent(url.pathname);
     if (req.method === "GET" && path === "/_fixture/requests") return send(res, 200, requests);
+    const setUser = /^\/_fixture\/users\/([^/]+)$/.exec(path);
+    if (req.method === "POST" && setUser) {
+      const { id } = JSON.parse(await readBody(req)) as { id: number | null };
+      for (const [login, held] of users) if (held === id) users.delete(login);
+      if (id === null) users.delete(setUser[1]!);
+      else users.set(setUser[1]!, id);
+      return send(res, 200, { login: setUser[1], id });
+    }
+    const user = /^\/users\/([^/]+)$/.exec(path);
+    if (user) {
+      requests.push(path);
+      const login = user[1]!.toLowerCase();
+      if (!users.has(login) && existsSync(join(root, login))) users.set(login, nextId.value++);
+      const id = users.get(login);
+      return id === undefined ? send(res, 404, { message: "Not Found" }) : send(res, 200, { login, id, type: "User" });
+    }
     const push = /^\/_fixture\/repos\/([^/]+)\/([^/]+)$/.exec(path);
     if (req.method === "POST" && push) {
       const body = JSON.parse(await readBody(req)) as Push;

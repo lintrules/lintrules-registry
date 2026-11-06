@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type { z } from "zod";
-import { ok } from "../result/result";
+import { dbFailure } from "../registry/db-failure";
+import { fromPromise } from "../result/from-promise";
+import { err, ok } from "../result/result";
 import { listedRules } from "./listed-rules";
 import { rankHits } from "./rank-hits";
 import type { searchInputSchema } from "./search-input-schema";
@@ -11,14 +13,13 @@ const CANDIDATES = 100;
 
 const valid = (manifest: Prisma.JsonFilter<"RuleVersion">): Prisma.RuleWhereInput => ({ versions: { some: { status: "valid", manifest } } });
 
-const filterWhere = (f: Filters): Prisma.RuleWhereInput[] => [
+const filterWhere = (f: Filters, verifiedLogins: readonly string[]): Prisma.RuleWhereInput[] => [
   ...(f.owner ? [{ publisher: { login: f.owner } }] : []),
   ...(f.library ? [valid({ path: ["libraries"], array_contains: [f.library] })] : []),
   ...(f.tag ? [valid({ path: ["tags"], array_contains: [f.tag] })] : []),
   ...(f.linter ? [valid({ path: ["linters"], array_contains: [f.linter] })] : []),
   ...(f.fixKind ? [valid({ path: ["fixKind"], equals: f.fixKind })] : []),
-  // Nobody is verified until R4's gardeners, so asking for verified rules finds none.
-  ...(f.verified ? [{ id: { in: [] } }] : []),
+  ...(f.verified ? [{ publisher: { login: { in: [...verifiedLogins] } } }] : []),
 ];
 
 // Every word must match, the last as a prefix, as search-as-you-type does on the index.
@@ -36,7 +37,10 @@ export const searchPostgres = async (db: PrismaClient, query: string, filters: F
   const text: Prisma.RuleWhereInput[] = words.length
     ? [{ OR: [{ name: { search: tsQuery(words) } }, { versions: { some: { status: "valid", summary: { search: tsQuery(words) } } } }] }]
     : [];
-  const found = await listedRules(db, { where: { AND: [...text, ...filterWhere(filters)] }, take: CANDIDATES, orderBy: [{ installs: "desc" }] });
+  const gardeners = filters.verified ? await fromPromise(db.gardener.findMany({ where: { verifiedAt: { not: null } }, select: { login: true }, take: 10_000 })) : ok([]);
+  if (!gardeners.ok) return err(dbFailure("list verified gardeners", gardeners.error));
+  const where = { AND: [...text, ...filterWhere(filters, gardeners.value.map((g) => g.login))] };
+  const found = await listedRules(db, { where, take: CANDIDATES, orderBy: [{ installs: "desc" }] });
   if (!found.ok) return found;
   const hits = found.value.rules.map((r) => ({
     ref: `${r.owner}/${r.repo}/${r.name}`,

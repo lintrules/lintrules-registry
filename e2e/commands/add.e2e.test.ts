@@ -5,7 +5,7 @@ import { cliScenario } from "../_utils/scenario";
 
 export const e2e = {
   os: ["linux", "windows"],
-  paths: ["packages/cli/src/commands/add/**", "packages/cli/src/commands/_utils/**", "packages/cli/src/clients/**", "src/server/api/routers/cli/**", "src/server/indexing/**"],
+  paths: ["packages/cli/src/commands/add/**", "packages/cli/src/commands/_utils/**", "packages/cli/src/clients/**", "src/server/api/routers/cli/**", "src/server/indexing/**", "src/server/gardeners/**", "src/server/installs/**"],
   covers: ["command:add"],
 } satisfies E2eHeader;
 
@@ -36,7 +36,7 @@ cliScenario(e2e, "add", (ctx) => {
 
   test("plants a repo the registry has never seen, then skips indexing the second time", async () => {
     const sha = await ctx().push(ctx().owner, "garden", { files: [...fixtureRule("no-em-dash", "1.1.0"), ...fixtureRule("prefer-stub-env", "1.1.0")] });
-    const first = ctx().lintrules(["add", `${ctx().owner}/garden`, "--yes"]);
+    const first = ctx().lintrules(["add", `${ctx().owner}/garden`, "--yes", "--allow-unverified"]);
     expect(first.code, first.stderr).toBe(0);
     expect(first.stdout).toContain(`indexing ${ctx().owner}/garden@${sha.slice(0, 7)}`);
     expect(first.stdout.indexOf("indexing")).toBeLessThan(first.stdout.indexOf("runs code:"));
@@ -55,7 +55,7 @@ cliScenario(e2e, "add", (ctx) => {
       expect(r.code, r.stderr).toBe(2);
       expect(r.stdout).toContain(`no-em-dash@1.1.0 from ${ctx().owner}/race/no-em-dash`);
     }
-    expect(ctx().lintrules(["add", `${ctx().owner}/race`, "--yes"]).stdout).not.toContain("indexing");
+    expect(ctx().lintrules(["add", `${ctx().owner}/race`, "--yes", "--allow-unverified"]).stdout).not.toContain("indexing");
   });
 
   test("prints the validator's report for a rule that fails its fixtures, and installs nothing", async () => {
@@ -95,6 +95,32 @@ cliScenario(e2e, "add", (ctx) => {
       expect(r.code).toBe(1);
       expect(r.stderr).toBe(`error: ${ctx().owner}/${repo} is not a public GitHub repo.\n  fix: check the owner and repo; the registry only lists rules from public repos\n`);
     }
+  });
+
+  test("asks a second yes for an owner who is not a verified gardener", async () => {
+    await ctx().push(ctx().owner, "wild", { files: fixtureRule("no-em-dash", "1.1.0") });
+    const warning = `warning: ${ctx().owner} is not a verified gardener`;
+    const asked = ctx().lintrules(["add", `${ctx().owner}/wild`]);
+    expect(asked.code).toBe(2);
+    expect(asked.stderr).toContain(warning);
+    expect(asked.stderr).toContain("fix: review the summary above, then rerun with --yes --allow-unverified");
+    const yesOnly = ctx().lintrules(["add", `${ctx().owner}/wild`, "--yes"]);
+    expect(yesOnly.code).toBe(2);
+    expect(yesOnly.stderr).toContain(warning);
+    expect(yesOnly.stderr).toContain(`error: ${ctx().owner} is not a verified gardener, and nobody is here to confirm`);
+    expect(yesOnly.stderr).toContain("--allow-unverified");
+    expect(ctx().exists("lint-rules")).toBe(false);
+    expect(ctx().exists("lintrules.lock")).toBe(false);
+    const allowed = ctx().lintrules(["add", `${ctx().owner}/wild`, "--yes", "--allow-unverified"]);
+    expect(allowed.code, allowed.stderr).toBe(0);
+    expect(allowed.stderr).toContain(warning);
+    expect(allowed.stdout).toContain("ok: installed no-em-dash@1.1.0 into lint-rules/no-em-dash");
+  });
+
+  test("plants from the verified lintrules org without the warning", () => {
+    const r = ctx().lintrules(["add", "lintrules/lintrules/no-em-dash", "--yes"]);
+    expect(r.code, r.stderr).toBe(0);
+    expect(r.stderr).not.toContain("verified gardener");
   });
 
   test("installs a rule from a local folder", () => {
@@ -140,7 +166,7 @@ cliScenario(e2e, "add", (ctx) => {
     if (!repo) return skip("E2E_GITHUB_REPO is not set");
     const found = await fetch(`https://api.github.com/repos/${repo}`, { headers: { "user-agent": "lintrules-e2e" } });
     if (found.status === 404) return skip(`E2E_GITHUB_REPO ${repo} does not exist or is not public; the operator creates it with one valid rule`);
-    const r = ctx().lintrules(["add", repo, "--yes"], { env: { LINTRULES_REGISTRY_URL: inject("githubRegistryUrl") } });
+    const r = ctx().lintrules(["add", repo, "--yes", "--allow-unverified"], { env: { LINTRULES_REGISTRY_URL: inject("githubRegistryUrl") } });
     if (r.stderr.includes("has no rule that passed validation") || r.stderr.includes("has no lint-rules/ folder")) return skip(`E2E_GITHUB_REPO ${repo} has no valid rule: ${r.stderr.trim()}`);
     expect(r.code, r.stderr).toBe(0);
     expect(r.stdout).toMatch(/ok: installed [a-z0-9-]+@\d+\.\d+\.\d+/);

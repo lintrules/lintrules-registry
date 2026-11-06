@@ -6,9 +6,10 @@ import { confirmInstall } from "../_utils/confirm-install.js";
 import { describeRule } from "../_utils/describe-rule.js";
 import { installRules } from "../_utils/install-rules.js";
 import { lockFile } from "../_utils/lock-file.js";
+import { markPlanted } from "../_utils/mark-planted.js";
 import { resolveRule } from "../_utils/resolve-rule.js";
 
-const add = addOptions.handle(async ({ refs, yes }, cwd: string): Promise<Result<void, CliError>> => {
+const add = addOptions.handle(async ({ refs, yes, allowUnverified }, cwd: string): Promise<Result<void, CliError>> => {
   const lock = await lockFile.read(cwd);
   if (!lock.ok) return lock;
   const resolved = [];
@@ -27,7 +28,9 @@ const add = addOptions.handle(async ({ refs, yes }, cwd: string): Promise<Result
     out.heading(`${rule.id}@${rule.version} from ${rule.source}`);
     for (const l of describeRule(rule)) out.info(l);
   }
-  const confirmed = await confirmInstall(resolved.length === 1 ? "Install this rule?" : `Install these ${resolved.length} rules?`, yes);
+  const unverified = resolved.flatMap((r) => (r.origin && !r.origin.verified ? [r.origin.owner] : []));
+  const question = resolved.length === 1 ? "Install this rule?" : `Install these ${resolved.length} rules?`;
+  const confirmed = await confirmInstall(question, { yes, allowUnverified, unverified });
   if (!confirmed.ok) return confirmed;
   if (!confirmed.value) {
     out.info("Nothing installed.");
@@ -36,6 +39,7 @@ const add = addOptions.handle(async ({ refs, yes }, cwd: string): Promise<Result
 
   const installed = await installRules(cwd, resolved);
   if (!installed.ok) return installed;
+  await markPlanted(cwd, resolved);
   for (const rule of resolved) out.success(`installed ${rule.id}@${rule.version} into lint-rules/${rule.id}`);
   out.hint("review lint-rules/ in your next commit; it runs on every lint");
   return ok(undefined);

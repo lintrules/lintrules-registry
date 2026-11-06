@@ -47,9 +47,18 @@ export const plantGarden = async (db: PrismaClient, owner: string) => {
     ];
     const published = await publishVersion(db, { owner, repo: "garden", name: p.name, version: "1.0.0", status: p.status ?? "valid", files });
     if (!published.ok) failures.push(published.error.message);
-    const counted = p.installs
-      ? await fromPromise(db.rule.updateMany({ where: { name: p.name, publisher: { login: owner } }, data: { installs: p.installs } }))
-      : null;
+    // Installs are seeded as a past day's count too, so the install sync leaves them as they are.
+    const rule = p.installs ? await fromPromise(db.rule.findFirst({ where: { name: p.name, repo: "garden", publisher: { login: owner } }, select: { id: true } })) : null;
+    const counted =
+      p.installs && rule?.ok && rule.value
+        ? await fromPromise(
+            db.rule.update({
+              where: { id: rule.value.id },
+              data: { installs: p.installs, installDays: { create: { day: new Date("2026-01-01"), count: p.installs } } },
+              select: { id: true },
+            }),
+          )
+        : null;
     if (counted && !counted.ok) failures.push(String(counted.error));
   }
   return failures[0] ?? null;

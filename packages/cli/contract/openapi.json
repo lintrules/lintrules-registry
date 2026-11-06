@@ -172,6 +172,22 @@
                                 ],
                                 "additionalProperties": false
                               }
+                            },
+                            "gardener": {
+                              "type": "object",
+                              "properties": {
+                                "login": {
+                                  "type": "string"
+                                },
+                                "verified": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "login",
+                                "verified"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -180,7 +196,8 @@
                             "sha",
                             "indexed",
                             "rules",
-                            "rejected"
+                            "rejected",
+                            "gardener"
                           ],
                           "additionalProperties": false
                         }
@@ -226,6 +243,18 @@
                     },
                     "sha": {
                       "type": "string"
+                    },
+                    "plant": {
+                      "type": "object",
+                      "properties": {
+                        "project": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "project"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [

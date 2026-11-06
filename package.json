@@ -25,6 +25,9 @@
     "search:reindex": "tsx scripts/reindex-search.ts",
     "search:check": "tsx scripts/reindex-search.ts --check",
     "github:check": "tsx scripts/check-github-app.ts",
+    "gardener:verify": "tsx scripts/verify-gardener.ts",
+    "gardener:unverify": "tsx scripts/unverify-gardener.ts",
+    "installs:sync": "tsx scripts/sync-installs.ts",
     "verify": "tsx scripts/verify.ts",
     "verify:remote": "node -e \"console.log('pnpm verify:remote arrives in R6, with the staging deploy.')\""
   },

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db } from "../db";
+import { syncInstalls } from "../installs/sync-installs";
 import { reindexSearch } from "./reindex-search";
 import { plantGarden } from "./search-garden.fixture";
 import { searchDrift } from "./search-drift";
@@ -58,6 +59,18 @@ describe.runIf(process.env.RUN_DB)("search through Postgres when there is no ind
     expect(await byName("zzzz")).toEqual([]);
   });
 
+  it("marks and filters rules by a verified gardener's last known login", async () => {
+    const githubId = BigInt(30_000_000_000 + randomBytes(3).readUIntBE(0, 3));
+    await db.gardener.create({ data: { githubId, login: pgOwner, verifiedAt: new Date(), verifiedNote: "test" } });
+    const found = await pg("", { verified: true });
+    expect(found.ok && found.value.results.map((r) => [r.name, r.verified]).toSorted()).toEqual(
+      ["dash-counter", "no-em-dash", "no-floating-promises-lite", "prefer-stub-env", "react-hook-deps", "react-prop-case"].map((n) => [n, true]),
+    );
+    await db.gardener.update({ where: { githubId }, data: { verifiedAt: null }, select: { githubId: true } });
+    const revoked = await pg("", { verified: true });
+    expect(revoked.ok && revoked.value.results).toEqual([]);
+  });
+
   it("ranks a tie by installs", async () => {
     const found = await pg("camel case");
     expect(found.ok && found.value.results.map((r) => r.name)).toEqual(["react-prop-case", "react-hook-deps"]);
@@ -86,6 +99,20 @@ describe.skipIf(skipReason !== null)(`search through Turbopuffer${skipReason ? `
   it("lets installs break a tie, and one install does not beat a match twice as good", async () => {
     expect(await names("camel case")).toEqual(["react-prop-case", "react-hook-deps"]);
     expect((await names("em dash"))[0]).toBe("no-em-dash");
+  });
+
+  it("syncs install counts into the index, and 1,000 installs do not beat a match twice as good", async () => {
+    const ns = opened!.ok ? opened!.value.ns : null;
+    const rule = await db.rule.findFirstOrThrow({ where: { name: "dash-counter", publisher: { login: owner } }, select: { id: true } });
+    await db.installDay.create({ data: { ruleId: rule.id, day: new Date("2026-01-02"), count: 999 } });
+    const synced = await syncInstalls(db, ns!);
+    expect(synced.ok && synced.value.indexed).toBeGreaterThanOrEqual(1);
+    expect(await syncInstalls(db, ns!)).toMatchObject({ ok: true, value: { updated: 0 } });
+    const found = await search("em dash");
+    expect(found.ok && found.value.results.map((r) => [r.name, r.installs]).slice(0, 2)).toEqual([
+      ["no-em-dash", 0],
+      ["dash-counter", 1000],
+    ]);
   });
 
   it("matches the last word as a prefix while typing", async () => {

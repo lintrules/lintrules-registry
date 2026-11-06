@@ -22,6 +22,9 @@ export type ResolveRuleData = {
             rule?: string;
             version?: string;
             sha?: string;
+            plant?: {
+                project: string;
+            };
         };
     };
     url: '/resolveRule';
@@ -84,6 +87,10 @@ export type ResolveRuleResponses = {
                     status: 'valid' | 'rejected';
                     problems: Array<string>;
                 }>;
+                gardener: {
+                    login: string;
+                    verified: boolean;
+                };
             };
         };
     };
