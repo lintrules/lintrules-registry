@@ -142,10 +142,19 @@ export const startGitFixtureServer = async (root: string) => {
     }
     return send(res, 404, { message: "Not Found" });
   });
+  // Tests call this server from a worker that spawnSyncs the CLI, which can block it for more than the
+  // 5 s default. A socket the server timed out meanwhile was then reused for the next push: ECONNRESET.
+  // With no server-side timeout, only the client ever closes an idle connection.
+  server.keepAliveTimeout = 0;
   await new Promise<void>((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
   const address = server.address();
   if (typeof address !== "object" || !address) throw new Error("the git fixture server has no port");
-  return { url: `http://127.0.0.1:${address.port}`, close: () => new Promise<void>((resolveClose) => server.close(() => resolveClose())) };
+  return { url: `http://127.0.0.1:${address.port}`, close: () =>
+      new Promise<void>((resolveClose) => {
+        server.close(() => resolveClose());
+        server.closeAllConnections();
+      }),
+  };
 };
 
 // As a vitest globalSetup: one fixture server for the run, its repos in a temporary folder.
