@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// First step of a Vercel build: loads src/env.ts as the deployed functions will, so a staging or
-// production build missing a variable fails here, naming it, before anything migrates or deploys.
+// First step of a Vercel build: loads src/env.ts as the deployed functions will, so a production
+// build missing a variable fails here, naming it, before anything migrates or deploys.
 const loaded = await import("../src/env").then(
   () => null,
   (e: unknown) => e,

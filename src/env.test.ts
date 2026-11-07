@@ -21,12 +21,12 @@ const FULL = {
   BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
   TURBOPUFFER_API_KEY: "tpuf_test",
   TURBOPUFFER_REGION: "aws-us-east-1",
-  TURBOPUFFER_NAMESPACE: "rules-staging",
+  TURBOPUFFER_NAMESPACE: "rules-prod",
   CRON_SECRET: "cron-test",
   GITHUB_APP_ID: "1",
   GITHUB_APP_PRIVATE_KEY: "pem",
   GITHUB_APP_INSTALLATION_ID: "2",
-  NEXT_PUBLIC_SITE_URL: "https://staging.lintrules.sh",
+  NEXT_PUBLIC_SITE_URL: "https://lintrules.sh",
 } satisfies Record<(typeof DEPLOY_VARIABLES)[number], string>;
 
 // src/env.ts parses process.env once, when it is first imported.
@@ -45,9 +45,9 @@ afterEach(() => {
 });
 
 describe("src/env.ts", () => {
-  it.each(DEPLOY_VARIABLES)("fails a staging build missing %s, naming it", async (name) => {
+  it.each(DEPLOY_VARIABLES)("fails a production build missing %s, naming it", async (name) => {
     const rest = Object.fromEntries(Object.entries(FULL).filter(([k]) => k !== name));
-    expect(await loadEnv({ ...rest, LINTRULES_DEPLOY: "staging" })).toEqual({ ok: false, missing: [name] });
+    expect(await loadEnv({ ...rest, LINTRULES_DEPLOY: "production" })).toEqual({ ok: false, missing: [name] });
   });
 
   it("fails a production function missing every service, naming each", async () => {
@@ -55,8 +55,8 @@ describe("src/env.ts", () => {
     expect(loaded.ok ? [] : [...loaded.missing].sort()).toEqual([...DEPLOY_VARIABLES].sort());
   });
 
-  it("loads staging and production with every variable set", async () => {
-    expect(await loadEnv({ ...FULL, LINTRULES_DEPLOY: "staging" })).toMatchObject({ ok: true });
+  it("loads production with every variable set", async () => {
+    expect(await loadEnv({ ...FULL, LINTRULES_DEPLOY: "production" })).toMatchObject({ ok: true });
     expect(await loadEnv({ ...FULL, VERCEL_ENV: "production" })).toMatchObject({ ok: true });
   });
 

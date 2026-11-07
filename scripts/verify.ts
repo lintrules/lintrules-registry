@@ -12,7 +12,7 @@ const ROOT = join(import.meta.dirname, "..");
 const started = Date.now();
 const database = scratchDatabase("lintrules_verify");
 const blobDir = mkdtempSync(join(tmpdir(), "lintrules-verify-blobs-"));
-// Search gets a namespace of this run's own, rules-test-<run id>, never rules-staging or rules-prod.
+// Search gets a namespace of this run's own, rules-test-<run id>, never rules-prod.
 const search = testNamespace();
 const stackEnv = {
   ...process.env,

@@ -85,7 +85,8 @@ jobs:
           TURBOPUFFER_API_KEY: ${{ steps.setup.outputs.turbopuffer-api-key }}
           TURBOPUFFER_REGION: ${{ steps.setup.outputs.turbopuffer-region }}
 
-  # Checks the deployed preview the way a visitor and the CLI meet it, against the staging database.
+  # Checks the deployed preview the way a visitor and the CLI meet it. Previews read production's
+  # database, so this only reads: E2E_GITHUB_REPO is withheld and nothing is planted.
   preview:
     if: inputs.target == 'preview'
     runs-on: ubuntu-latest
@@ -106,4 +107,3 @@ jobs:
           pnpm verify:remote --url "${{ inputs.url }}" --sha "${{ inputs.sha }}"
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ steps.setup.outputs.vercel-automation-bypass-secret }}
-          E2E_GITHUB_REPO: ${{ steps.setup.outputs.e2e-github-repo }}

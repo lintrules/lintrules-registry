@@ -7,7 +7,7 @@ import { searchNamespace } from "./turbopuffer";
 const TEST_PREFIX = "rules-test-";
 
 // A namespace of one run's own, `rules-test-<run id>`, for dev, CI and tests. It can never name
-// rules-staging or rules-prod. `drop` deletes it and everything in it; run it on pass or fail.
+// rules-prod. `drop` deletes it and everything in it; run it on pass or fail.
 export const testNamespace = (runId: string = `${Date.now().toString(36)}-${randomBytes(3).toString("hex")}`) => {
   const name = runId.startsWith(TEST_PREFIX) ? runId : `${TEST_PREFIX}${runId}`;
   const ns = searchNamespace(name);
