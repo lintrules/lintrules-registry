@@ -2,10 +2,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("server HTML has the mark, the wordmark and self-hosted font preloads", async ({ request }) => {
-  const html = await (await request.get("/")).text();
+  const res = await request.get("/");
+  const html = await res.text();
   expect(html).toContain('src="/logo.svg"');
   expect(html).toMatch(/lintrules<span[^>]*>\.sh<\/span>/);
-  expect(html.match(/rel="preload" href="\/_next\/static\/media\/[^"]+\.woff2"/g)).toHaveLength(2);
+  // A static page preloads its fonts in the HTML; a server-rendered one, as / now is, in a Link header.
+  const inHeader = (res.headers().link ?? "").split(",").filter((l) => l.includes(".woff2") && l.includes("rel=preload"));
+  const inHtml = html.match(/<link[^>]*rel="preload"[^>]*\.woff2[^>]*>/g) ?? [];
+  expect(inHeader.length + inHtml.length).toBe(2);
   expect(html).not.toContain("fonts.googleapis.com");
 });
 
