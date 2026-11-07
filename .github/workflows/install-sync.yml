@@ -1,0 +1,45 @@
+name: Install sync
+
+# Vercel Hobby runs crons at most daily, so the install sync is called from here. The nightly drift
+# check stays a Vercel cron (vercel.json). Nothing runs until the repo variable INSTALL_SYNC_ENABLED
+# is "true": a skipped job bills no Actions minutes, and this repo is private. Hourly, one job for
+# both targets, keeps it near 720 billed minutes a month; each target still skips, saying why, until
+# its CRON_SECRET is in Doppler lintrules-ci/github.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: install-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.INSTALL_SYNC_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch secrets from Doppler (OIDC)
+        id: doppler
+        uses: dopplerhq/secrets-fetch-action@v2.0.0
+        with:
+          auth-method: oidc
+          doppler-identity-id: ${{ secrets.DOPPLER_IDENTITY }}
+          doppler-project: lintrules-ci
+          doppler-config: github
+      - name: Call /api/cron/install-sync on production and staging
+        run: |
+          sync() {
+            if [ -z "$2" ]; then echo "::notice::$1 has no CRON_SECRET in Doppler lintrules-ci/github, so it is not synced."; return 0; fi
+            curl -fsS --max-time 120 -H "Authorization: Bearer $2" "$3/api/cron/install-sync"
+          }
+          sync production "$CRON_SECRET_PRODUCTION" https://lintrules.sh
+          sync staging "$CRON_SECRET_STAGING" https://staging.lintrules.sh
+        env:
+          CRON_SECRET_PRODUCTION: ${{ steps.doppler.outputs.CRON_SECRET_PRODUCTION }}
+          CRON_SECRET_STAGING: ${{ steps.doppler.outputs.CRON_SECRET_STAGING }}

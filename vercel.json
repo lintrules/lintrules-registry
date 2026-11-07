@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "git": { "deploymentEnabled": false },
+  "functions": {
+    "src/app/api/cli/trpc/[trpc]/route.ts": { "maxDuration": 60 }
+  },
+  "crons": [{ "path": "/api/cron/search-drift", "schedule": "17 6 * * *" }]
+}
