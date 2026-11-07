@@ -1,4 +1,4 @@
-import { get, head, put } from "@vercel/blob";
+import { BlobNotFoundError, get, head, put } from "@vercel/blob";
 import { appError } from "../result/app-error";
 import { fromPromise } from "../result/from-promise";
 import { err, ok } from "../result/result";
@@ -10,7 +10,7 @@ export const vercelBlobStore = (token: string): BlobStore => ({
   exists: async (key) => {
     const found = await fromPromise(head(key, { token }));
     if (found.ok) return ok(true);
-    return found.error instanceof Error && found.error.name === "BlobNotFoundError" ? ok(false) : err(failed(`check ${key}`, found.error));
+    return found.error instanceof BlobNotFoundError ? ok(false) : err(failed(`check ${key}`, found.error));
   },
   write: async (key, bytes) => {
     const stored = await fromPromise(
