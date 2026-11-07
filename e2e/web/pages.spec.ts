@@ -63,6 +63,19 @@ test.describe("server HTML", () => {
 });
 
 test.describe("hydrated", () => {
+  for (const path of [...ROUTES, UNVERIFIED_RULE])
+    test(`${path} loads under the CSP with no console errors`, async ({ page, request }) => {
+      expect((await request.get(path)).headers()["content-security-policy"]).toContain("default-src 'self'");
+      const errors: string[] = [];
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      await page.addInitScript(() =>
+        document.addEventListener("securitypolicyviolation", (e) => console.error(`CSP violation: ${e.violatedDirective} ${e.blockedURI}`)),
+      );
+      await page.goto(path, { waitUntil: "networkidle" });
+      // The growth chart only draws once its tab opens.
+      if (path.split("/").length === 4) await page.getByRole("tab", { name: "Growth" }).click();
+      expect(errors).toEqual([]);
+    });
   for (const path of ROUTES)
     test(`${path} hydrates from the server's data without calling the API`, async ({ page }) => {
       const calls: string[] = [];
