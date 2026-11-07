@@ -1,7 +1,6 @@
 name: Install sync
 
-# Calls the install sync every hour; the nightly drift check is a Vercel cron (vercel.json). Nothing
-# runs until the repo variable INSTALL_SYNC_ENABLED is "true".
+# Calls the install sync every hour; the nightly drift check is a Vercel cron (vercel.json).
 on:
   schedule:
     - cron: "7 * * * *"
@@ -17,7 +16,6 @@ concurrency:
 
 jobs:
   sync:
-    if: vars.INSTALL_SYNC_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
