@@ -37,6 +37,9 @@ const env = z
     GITHUB_APP_INSTALLATION_ID: onDeploy(secret),
     // The site's own origin, for absolute links such as the OpenGraph image a shared rule page points at.
     NEXT_PUBLIC_SITE_URL: onDeploy(z.url()),
+    // Where the validator runs Oxlint. Its JS plugins need more memory than a function has, so a
+    // Vercel deploy runs it in a Vercel Sandbox (OIDC credentials); dev and CI run it here.
+    LINTRULES_OXLINT: z.enum(["local", "sandbox"]).default(process.env.VERCEL === "1" ? "sandbox" : "local"),
     // The commit this build came from, inlined by next.config.ts; /api/health reports it.
     LINTRULES_COMMIT_SHA: z.string().min(1).default("local"),
   })

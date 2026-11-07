@@ -36,7 +36,7 @@ describe("validateVersion", () => {
 
   it("passes a sound rule on every linter it lists", async () => {
     const { validateVersion } = await loaded;
-    expect(await validateVersion("no-em-dash", ruleFiles("no-em-dash", "1.1.0"))).toMatchObject({
+    expect(await validateVersion("no-em-dash", ruleFiles("no-em-dash", "1.1.0"), null)).toMatchObject({
       ok: true,
       value: { version: "1.1.0", problems: [], checks: [{ linter: "eslint", passed: true }, { linter: "oxlint", passed: true }] },
     });
@@ -45,7 +45,7 @@ describe("validateVersion", () => {
   it("names the fixture file and line a rule fails to report", async () => {
     const { validateVersion } = await loaded;
     const files = withFile(ruleFiles("no-em-dash", "1.1.0"), "fixtures/invalid/quiet.ts", 'export const plain = "no dash here"; // expect\n');
-    const validated = await validateVersion("no-em-dash", files);
+    const validated = await validateVersion("no-em-dash", files, null);
     expect(validated.ok && validated.value.problems).toEqual([
       "eslint: invalid/quiet.ts: expected a report on line 1, got none",
       "oxlint: invalid/quiet.ts: expected a report on line 1, got none",
@@ -59,13 +59,13 @@ describe("validateVersion", () => {
     const base = ruleFiles("no-em-dash", "1.1.0");
     const manifest = { ...(JSON.parse(base.find((f) => f.path === "lintrule.json")!.content) as object), libraries: [missing] };
     const files = withFile(withFile(base, "lintrule.json", JSON.stringify(manifest)), "fixtures/invalid/lib.ts", `import "${missing}";\nexport const a = "x \\u2014 y"; // expect\n`);
-    const validated = await validateVersion("no-em-dash", files);
+    const validated = await validateVersion("no-em-dash", files, null);
     expect(validated.ok && validated.value.problems).toEqual([`libraries: "${missing}" does not exist on npm. Write the full name, scope included`]);
   });
 
   it("refuses a manifest whose id is not its folder", async () => {
     const { validateVersion } = await loaded;
-    const validated = await validateVersion("other-name", ruleFiles("no-em-dash", "1.1.0"));
+    const validated = await validateVersion("other-name", ruleFiles("no-em-dash", "1.1.0"), null);
     expect(validated.ok && validated.value.problems[0]).toMatch(/id is "no-em-dash", but the rule lives in lint-rules\/other-name\//);
   });
 });
