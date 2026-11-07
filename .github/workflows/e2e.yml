@@ -6,6 +6,18 @@ on:
     branches: [main]
   schedule:
     - cron: "0 7 * * *"
+  # deploy.yml calls this with target: preview after each preview deploy.
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        required: true
+      url:
+        type: string
+        required: true
+      sha:
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -14,6 +26,7 @@ permissions:
 
 jobs:
   e2e:
+    if: inputs.target != 'preview'
     strategy:
       fail-fast: false
       matrix:
@@ -71,3 +84,26 @@ jobs:
         env:
           TURBOPUFFER_API_KEY: ${{ steps.setup.outputs.turbopuffer-api-key }}
           TURBOPUFFER_REGION: ${{ steps.setup.outputs.turbopuffer-region }}
+
+  # Checks the deployed preview the way a visitor and the CLI meet it, against the staging database.
+  preview:
+    if: inputs.target == 'preview'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        id: setup
+        with:
+          doppler-identity: ${{ secrets.DOPPLER_IDENTITY }}
+      - name: Build the CLI
+        run: pnpm --filter lintrules build
+      - name: pnpm verify:remote against the preview
+        run: |
+          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::warning::VERCEL_AUTOMATION_BYPASS_SECRET is not in Doppler lintrules-ci/github; previews are protected, so verify:remote is skipped."
+            exit 0
+          fi
+          pnpm verify:remote --url "${{ inputs.url }}" --sha "${{ inputs.sha }}"
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ steps.setup.outputs.vercel-automation-bypass-secret }}
+          E2E_GITHUB_REPO: ${{ steps.setup.outputs.e2e-github-repo }}

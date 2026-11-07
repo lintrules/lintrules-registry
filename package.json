@@ -29,7 +29,8 @@
     "gardener:unverify": "tsx scripts/unverify-gardener.ts",
     "installs:sync": "tsx scripts/sync-installs.ts",
     "verify": "tsx scripts/verify.ts",
-    "verify:remote": "node -e \"console.log('pnpm verify:remote arrives in R6, with the staging deploy.')\""
+    "verify:remote": "tsx scripts/verify-remote.ts",
+    "vercel-build": "tsx scripts/check-deploy-env.ts && node scripts/vendor-validator.mjs && node scripts/vercel-migrate.mjs && next build"
   },
   "dependencies": {
     "@lintrules/validator": "link:../lintrules/packages/validator",

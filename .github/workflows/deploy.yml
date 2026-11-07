@@ -1,0 +1,120 @@
+name: Deploy
+
+# The Vercel project lives in the Hobby scope your-vercel-scope, which cannot deploy a private
+# org repo from Git, so every deploy is built here and uploaded prebuilt. A pull request gets a
+# preview, main gets staging (once STAGING_DEPLOY_ENABLED is set), production is a manual run.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type production to build main and deploy it to lintrules.sh
+        required: true
+
+permissions:
+  contents: read
+  # Lets the job sign in to Doppler with GitHub's OIDC token.
+  id-token: write
+
+concurrency:
+  group: deploy-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VERCEL_SCOPE: your-vercel-scope
+  VERCEL_SCOPE_ID: team_xxxxxxxx
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && vars.STAGING_DEPLOY_ENABLED == 'true') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm == 'production')
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        id: setup
+        with:
+          doppler-identity: ${{ secrets.DOPPLER_IDENTITY }}
+      - name: Pick the deploy
+        id: kind
+        run: |
+          case "${{ github.event_name }}" in
+            pull_request) echo "deploy=preview" >> "$GITHUB_OUTPUT"; echo "environment=preview" >> "$GITHUB_OUTPUT" ;;
+            push) echo "deploy=staging" >> "$GITHUB_OUTPUT"; echo "environment=preview" >> "$GITHUB_OUTPUT" ;;
+            *) echo "deploy=production" >> "$GITHUB_OUTPUT"; echo "environment=production" >> "$GITHUB_OUTPUT"; echo "prod=--prod" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - run: npm install --global vercel@65.12.1
+      # The token is scoped to one project, so the CLI cannot look up the user to resolve --scope.
+      # Give it the slug's team id up front, and refuse any other org id.
+      - name: Resolve the Vercel scope
+        run: |
+          [ "$VERCEL_ORG_ID" = "$VERCEL_SCOPE_ID" ] || { echo "::error::VERCEL_ORG_ID is not the id of $VERCEL_SCOPE"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/vercel"
+          printf '{"cachedTeamIds":{"%s":"%s"},"cachedTeamSlugs":{"%s":{"slug":"%s","savedAt":%s}}}' \
+            "$VERCEL_SCOPE" "$VERCEL_SCOPE_ID" "$VERCEL_SCOPE_ID" "$VERCEL_SCOPE" "$(date +%s000)" > "$RUNNER_TEMP/vercel/config.json"
+        env:
+          VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
+      # Staging and previews share the Preview variables, and so the staging database.
+      - name: Pull project settings and variables
+        run: vercel pull --yes --environment=${{ steps.kind.outputs.environment }} --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel"
+        env:
+          VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
+          VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
+          VERCEL_PROJECT_ID: ${{ steps.setup.outputs.vercel-project-id }}
+      # package.json's vercel-build: check the variables, vendor the validator, migrate staging and
+      # production (never a preview), then next build.
+      - name: Build
+        run: vercel build ${{ steps.kind.outputs.prod }} --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel"
+        env:
+          VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
+          VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
+          VERCEL_PROJECT_ID: ${{ steps.setup.outputs.vercel-project-id }}
+          LINTRULES_DEPLOY: ${{ steps.kind.outputs.deploy }}
+          LINTRULES_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      # Always name the environment: Vercel makes a project's first deploy production when none is given.
+      - name: Deploy the prebuilt output
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --environment=${{ steps.kind.outputs.environment }} --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "${{ steps.kind.outputs.deploy }}: $url" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
+          VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
+          VERCEL_PROJECT_ID: ${{ steps.setup.outputs.vercel-project-id }}
+      - name: Point staging.lintrules.sh at it
+        if: steps.kind.outputs.deploy == 'staging'
+        run: vercel alias set "${{ steps.deploy.outputs.url }}" staging.lintrules.sh --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel"
+        env:
+          VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
+          VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
+          VERCEL_PROJECT_ID: ${{ steps.setup.outputs.vercel-project-id }}
+      - name: Health check
+        run: |
+          if [ -z "$BYPASS" ] && [ "${{ steps.kind.outputs.environment }}" = preview ]; then
+            echo "::warning::VERCEL_AUTOMATION_BYPASS_SECRET is not in Doppler lintrules-ci/github, so the protected ${{ steps.kind.outputs.deploy }} deploy is not checked."
+            exit 0
+          fi
+          body=$(curl -fsS --retry 5 --retry-all-errors -H "x-vercel-protection-bypass: $BYPASS" "${{ steps.deploy.outputs.url }}/api/health")
+          echo "$body"
+          echo "$body" | grep -q "\"sha\":\"$SHA\""
+        env:
+          BYPASS: ${{ steps.setup.outputs.vercel-automation-bypass-secret }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  # e2e.yml's target: preview job, against the deploy just made.
+  verify-preview:
+    needs: deploy
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/e2e.yml
+    with:
+      target: preview
+      url: ${{ needs.deploy.outputs.url }}
+      sha: ${{ github.event.pull_request.head.sha }}
+    secrets: inherit
