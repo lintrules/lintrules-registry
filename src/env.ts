@@ -35,6 +35,7 @@ const env = z
     GITHUB_APP_ID: onDeploy(secret),
     GITHUB_APP_PRIVATE_KEY: onDeploy(secret),
     GITHUB_APP_INSTALLATION_ID: onDeploy(secret),
+    // The site's own origin, for absolute links such as the OpenGraph image a shared rule page points at.
     NEXT_PUBLIC_SITE_URL: onDeploy(z.url()),
     // The commit this build came from, inlined by next.config.ts; /api/health reports it.
     LINTRULES_COMMIT_SHA: z.string().min(1).default("local"),

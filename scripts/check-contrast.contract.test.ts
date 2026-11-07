@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { ogPalette } from "../src/styles/og-palette";
 
 const css = readFileSync(join(import.meta.dirname, "..", "src/styles/globals.css"), "utf8");
 const block = (selector: string) => css.split(`${selector} {`)[1]!.split("}")[0]!;
@@ -33,6 +34,9 @@ const PAIRS = [
   ["destructive-foreground", "destructive"],
   ["link", "background"],
   ["link", "card"],
+  ["ink", "leaf"],
+  ["ink", "sprout"],
+  ["ink", "weed"],
 ] as const;
 
 it.each(Object.entries(modes).flatMap(([mode, t]) => PAIRS.map(([fg, bg]) => [mode, fg, bg, t] as const)))(
@@ -41,3 +45,7 @@ it.each(Object.entries(modes).flatMap(([mode, t]) => PAIRS.map(([fg, bg]) => [mo
     expect(contrast(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(4.5);
   },
 );
+
+it("the OpenGraph palette matches the paper tokens", () => {
+  for (const [token, hex] of Object.entries(ogPalette)) expect([token, hex]).toEqual([token, light[token]]);
+});

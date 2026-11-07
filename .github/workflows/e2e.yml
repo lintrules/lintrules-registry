@@ -78,8 +78,12 @@ jobs:
           GITHUB_APP_INSTALLATION_ID: ${{ steps.setup.outputs.github-app-installation-id }}
       - name: Install Chromium for the web tests
         run: pnpm exec playwright install --with-deps chromium
+      # The suite boots its own next start with a database of its own and plants the pages' rules.
       - name: Run the web e2e tests against next start
         run: pnpm test:web
+        env:
+          TURBOPUFFER_API_KEY: ${{ steps.setup.outputs.turbopuffer-api-key }}
+          TURBOPUFFER_REGION: ${{ steps.setup.outputs.turbopuffer-region }}
 
   # Checks the deployed preview the way a visitor and the CLI meet it, against the staging database.
   preview:
