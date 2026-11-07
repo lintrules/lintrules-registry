@@ -72,18 +72,21 @@ describe.runIf(process.env.RUN_DB)("the page procedures against Postgres", () =>
     const ids = Object.fromEntries(
       (await db.rule.findMany({ where: { publisher: { login: owner } }, select: { id: true, name: true } })).map((r) => [r.name, r.id]),
     );
-    // old: many installs long ago; hot: few installs, all this week; fresh: listed last, none.
-    await db.installDay.createMany({
-      data: [
-        { ruleId: ids[names.old]!, day: utcDay(today, -40), count: 50 },
-        { ruleId: ids[names.old]!, day: utcDay(today, -300), count: 7 },
-        { ruleId: ids[names.hot]!, day: today, count: 4 },
-        { ruleId: ids[names.hot]!, day: utcDay(today, -2), count: 2 },
-      ],
-    });
-    await db.rule.update({ where: { id: ids[names.old]! }, data: { installs: 57 }, select: { id: true } });
-    await db.rule.update({ where: { id: ids[names.hot]! }, data: { installs: 6 }, select: { id: true } });
-    await db.rule.update({ where: { id: ids[names.fresh]! }, data: { createdAt: new Date(Date.now() + 60_000) }, select: { id: true } });
+    // old: many installs long ago; hot: few installs, all this week; fresh: listed last, none. One
+    // transaction, so the install sync another test file runs never sees days without their total.
+    await db.$transaction([
+      db.installDay.createMany({
+        data: [
+          { ruleId: ids[names.old]!, day: utcDay(today, -40), count: 50 },
+          { ruleId: ids[names.old]!, day: utcDay(today, -300), count: 7 },
+          { ruleId: ids[names.hot]!, day: today, count: 4 },
+          { ruleId: ids[names.hot]!, day: utcDay(today, -2), count: 2 },
+        ],
+      }),
+      db.rule.update({ where: { id: ids[names.old]! }, data: { installs: 57 }, select: { id: true } }),
+      db.rule.update({ where: { id: ids[names.hot]! }, data: { installs: 6 }, select: { id: true } }),
+      db.rule.update({ where: { id: ids[names.fresh]! }, data: { createdAt: new Date(Date.now() + 60_000) }, select: { id: true } }),
+    ]);
   });
 
   it("ranks the board by installs, by this week's installs, and by first listing", async () => {
