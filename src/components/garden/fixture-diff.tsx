@@ -33,7 +33,7 @@ function CodePanel({ title, note, lines, tone }: { title: string; note: string; 
 // "Weeds it pulls": the rule's first invalid fixture, the lines it must report, and what autofix leaves.
 export function FixtureDiff({ path, weeds, before, after }: { path: string; weeds: number; before: readonly Line[]; after: readonly Line[] | null }) {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className={cn("grid gap-3", after && "md:grid-cols-2")}>
       <CodePanel title={path} note={`${weeds} ${weeds === 1 ? "weed" : "weeds"}`} lines={before} tone="weed" />
       {after ? <CodePanel title="after autofix" note="clean" lines={after} tone="sprout" /> : null}
     </div>
