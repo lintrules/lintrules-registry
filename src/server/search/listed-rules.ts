@@ -27,6 +27,7 @@ export const listedRules = async (db: PrismaClient, page: Page) => {
         repo: true,
         name: true,
         installs: true,
+        createdAt: true,
         publisher: { select: { login: true } },
         versions: { where: { status: "valid" }, select: { version: true, manifest: true } },
       },
@@ -42,7 +43,7 @@ export const listedRules = async (db: PrismaClient, page: Page) => {
     const latest = r.versions.toSorted(byVersion).at(-1);
     const manifest = searchManifestSchema.safeParse(latest?.manifest);
     if (!latest || !manifest.success) return [];
-    return [{ id: r.id, owner: r.publisher.login, repo: r.repo, name: r.name, installs: r.installs, verified: verified.has(r.publisher.login), version: latest.version, manifest: manifest.data }];
+    return [{ id: r.id, owner: r.publisher.login, repo: r.repo, name: r.name, installs: r.installs, createdAt: r.createdAt, verified: verified.has(r.publisher.login), version: latest.version, manifest: manifest.data }];
   });
   const listed: Result<{ rules: typeof rules; last: string | undefined }, AppError> = ok({ rules, last: found.value.at(-1)?.id });
   return listed;

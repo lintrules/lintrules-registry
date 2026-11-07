@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { repoRefSchema } from "./_utils/repo-ref-schema";
+import { repoRefSchema } from "../_utils/repo-ref-schema";
 
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase letters, digits and dashes");
 

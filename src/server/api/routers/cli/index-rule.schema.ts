@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { indexResultSchema } from "../../../indexing/index-commit";
-import { repoRefSchema } from "./_utils/repo-ref-schema";
+import { repoRefSchema } from "../_utils/repo-ref-schema";
 
 export const indexRuleSchema = {
   input: z.object({ owner: repoRefSchema.owner, repo: repoRefSchema.repo, sha: repoRefSchema.sha }),

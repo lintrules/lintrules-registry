@@ -18,6 +18,8 @@ const env = z
     // Replaces https://<region>.turbopuffer.com, for a proxy or to point search at a dead address.
     TURBOPUFFER_BASE_URL: z.url().optional(),
     CRON_SECRET: z.string().min(1).optional(),
+    // The site's own origin, for absolute links such as the OpenGraph image a shared rule page points at.
+    NEXT_PUBLIC_SITE_URL: z.url().optional(),
     // Indexing reads public repos through the lintrules GitHub App when its three variables are set,
     // and anonymously (60 requests an hour) when they are not. e2e points the API at a local fixture server.
     GITHUB_API_URL: z.url().default("https://api.github.com"),
