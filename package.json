@@ -44,6 +44,7 @@
     "@trpc/tanstack-react-query": "^11.24.0",
     "@turbopuffer/turbopuffer": "2.14.0",
     "@vercel/blob": "^2.8.2",
+    "@vercel/sandbox": "3.9.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.70.0",
