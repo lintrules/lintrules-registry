@@ -28,7 +28,7 @@ outputs:
   github-app-installation-id:
     description: GITHUB_APP_INSTALLATION_ID from Doppler
     value: ${{ steps.doppler.outputs.GITHUB_APP_INSTALLATION_ID }}
-  # For deploy.yml. The token is scoped to the your-vercel-scope Vercel scope only.
+  # For deploy.yml.
   vercel-token:
     description: VERCEL_TOKEN from Doppler
     value: ${{ steps.doppler.outputs.VERCEL_TOKEN }}
@@ -50,7 +50,6 @@ outputs:
 runs:
   using: composite
   steps:
-    # Every CI secret lives in Doppler (project lintrules-ci, config github); nothing is stored in GitHub.
     - name: Fetch secrets from Doppler (OIDC)
       id: doppler
       uses: dopplerhq/secrets-fetch-action@v2.0.0
@@ -65,10 +64,9 @@ runs:
         node-version: 22
         cache: pnpm
     # Until @lintrules/eslint-plugin and @lintrules/validator are on npm, this repo links them from a
-    # checkout of the public repo at ../lintrules.
+    # checkout of the lintrules repo at ../lintrules.
     - name: Check out the lintrules repo
       shell: bash
-      # The repo is private for now, so the clone needs a token with read access to it.
       run: |
         git clone --depth 1 "https://x-access-token:${LINTRULES_REPO_TOKEN}@github.com/lintrules/lintrules.git" ../lintrules
         cd ../lintrules && pnpm install --frozen-lockfile && pnpm build

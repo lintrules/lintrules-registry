@@ -1,10 +1,7 @@
 name: Install sync
 
-# Vercel Hobby runs crons at most daily, so the install sync is called from here. The nightly drift
-# check stays a Vercel cron (vercel.json). Nothing runs until the repo variable INSTALL_SYNC_ENABLED
-# is "true": a skipped job bills no Actions minutes, and this repo is private. Hourly keeps it near
-# 720 billed minutes a month. It skips, saying why, until CRON_SECRET_PRODUCTION is in Doppler
-# lintrules-ci/github.
+# Calls the install sync every hour; the nightly drift check is a Vercel cron (vercel.json). Nothing
+# runs until the repo variable INSTALL_SYNC_ENABLED is "true".
 on:
   schedule:
     - cron: "7 * * * *"

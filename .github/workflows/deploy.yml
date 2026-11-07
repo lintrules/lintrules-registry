@@ -1,9 +1,7 @@
 name: Deploy
 
-# The Vercel project lives in the Hobby scope your-vercel-scope, which cannot deploy a private
-# org repo from Git, so every deploy is built here and uploaded prebuilt. A pull request gets a
-# preview; a push to main, or a manual run on main, deploys production. There is no staging:
-# previews read production's variables and database and never migrate it.
+# Every deploy is built here and uploaded prebuilt. A pull request gets a preview; a push to main,
+# or a manual run on main, deploys production. Previews never migrate the database.
 on:
   pull_request:
   push:
@@ -24,8 +22,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  VERCEL_SCOPE: your-vercel-scope
-  VERCEL_SCOPE_ID: team_xxxxxxxx
+  VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
+  VERCEL_SCOPE_ID: ${{ vars.VERCEL_SCOPE_ID }}
 
 jobs:
   deploy:
@@ -60,7 +58,6 @@ jobs:
             "$VERCEL_SCOPE" "$VERCEL_SCOPE_ID" "$VERCEL_SCOPE_ID" "$VERCEL_SCOPE" "$(date +%s000)" > "$RUNNER_TEMP/vercel/config.json"
         env:
           VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
-      # Previews get the same variables as production through the Doppler sync, so the same database.
       - name: Pull project settings and variables
         run: vercel pull --yes --environment=${{ steps.kind.outputs.environment }} --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel"
         env:
