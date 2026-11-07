@@ -41,6 +41,12 @@ outputs:
   vercel-automation-bypass-secret:
     description: VERCEL_AUTOMATION_BYPASS_SECRET from Doppler, empty while previews are unprotected
     value: ${{ steps.doppler.outputs.VERCEL_AUTOMATION_BYPASS_SECRET }}
+  prod-database-url:
+    description: PROD_DATABASE_URL from Doppler, a reference to lintrules/prd
+    value: ${{ steps.doppler.outputs.PROD_DATABASE_URL }}
+  prod-database-url-unpooled:
+    description: PROD_DATABASE_URL_UNPOOLED from Doppler, a reference to lintrules/prd
+    value: ${{ steps.doppler.outputs.PROD_DATABASE_URL_UNPOOLED }}
 runs:
   using: composite
   steps:

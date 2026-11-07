@@ -67,6 +67,22 @@ jobs:
           VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
           VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
           VERCEL_PROJECT_ID: ${{ steps.setup.outputs.vercel-project-id }}
+      # Doppler syncs secrets to Vercel as sensitive, and vercel pull returns a placeholder for those, so
+      # the build cannot migrate with them. Production's build gets its database URLs from Doppler.
+      - name: Give the production build its database URLs
+        if: steps.kind.outputs.deploy == 'production'
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const file = ".vercel/.env.production.local";
+            const real = { DATABASE_URL: process.env.PROD_DATABASE_URL, DATABASE_URL_UNPOOLED: process.env.PROD_DATABASE_URL_UNPOOLED };
+            if (!real.DATABASE_URL || !real.DATABASE_URL_UNPOOLED) { console.error("PROD_DATABASE_URL* missing from Doppler lintrules-ci/github"); process.exit(1); }
+            const kept = fs.readFileSync(file, "utf8").split("\n").filter((line) => !/^DATABASE_URL(_UNPOOLED)?=/.test(line));
+            fs.writeFileSync(file, [...kept, ...Object.entries(real).map(([k, v]) => `${k}=${JSON.stringify(v)}`)].join("\n") + "\n");
+          '
+        env:
+          PROD_DATABASE_URL: ${{ steps.setup.outputs.prod-database-url }}
+          PROD_DATABASE_URL_UNPOOLED: ${{ steps.setup.outputs.prod-database-url-unpooled }}
       # package.json's vercel-build: check the variables, vendor the validator, migrate production
       # (never a preview), then next build.
       - name: Build
