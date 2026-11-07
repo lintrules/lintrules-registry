@@ -5,11 +5,11 @@ import { z } from "zod";
 // The local Docker database from docker-compose.yml, so dev and e2e need no secrets.
 const LOCAL_DATABASE_URL = "postgresql://postgres:postgres@localhost:5433/lintrules";
 
-// Staging and production need every service; a build missing one fails, naming it. deploy.yml sets
+// Production needs every service; a build missing one fails, naming it. deploy.yml sets
 // LINTRULES_DEPLOY on Vercel builds, and production functions say so in VERCEL_ENV. Dev, CI and
 // previews fall back: local database, blob folder, Postgres search, anonymous GitHub.
 const deploy = process.env.LINTRULES_DEPLOY || (process.env.VERCEL_ENV === "production" ? "production" : undefined);
-const strict = deploy === "production" || deploy === "staging";
+const strict = deploy === "production";
 const onDeploy = <T extends z.ZodType>(schema: T) => (strict ? schema : schema.optional());
 const secret = z.string().min(1);
 
@@ -22,7 +22,7 @@ const env = z
     // A Vercel function can only write under /tmp, so a preview without a blob token keeps rule files there.
     LINTRULES_BLOB_DIR: z.string().min(1).default(process.env.VERCEL === "1" ? join(tmpdir(), "lintrules-blobs") : ".blob-store"),
     // Search. Without all three, search answers from Postgres. Dev and CI make a rules-test-<run id>
-    // namespace per run; staging and production set rules-staging and rules-prod.
+    // namespace per run; production, and the previews that share its variables, set rules-prod.
     TURBOPUFFER_API_KEY: onDeploy(secret),
     TURBOPUFFER_REGION: onDeploy(secret),
     TURBOPUFFER_NAMESPACE: onDeploy(secret),
