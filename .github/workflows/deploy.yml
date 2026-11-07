@@ -21,10 +21,6 @@ concurrency:
   group: deploy-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
-  VERCEL_SCOPE_ID: ${{ vars.VERCEL_SCOPE_ID }}
-
 jobs:
   deploy:
     if: >-
@@ -49,13 +45,14 @@ jobs:
           esac
       - run: npm install --global vercel@65.12.1
       # The token is scoped to one project, so the CLI cannot look up the user to resolve --scope.
-      # Give it the slug's team id up front, and refuse any other org id.
+      # Give it the team id up front, used as its own scope name.
       - name: Resolve the Vercel scope
         run: |
-          [ "$VERCEL_ORG_ID" = "$VERCEL_SCOPE_ID" ] || { echo "::error::VERCEL_ORG_ID is not the id of $VERCEL_SCOPE"; exit 1; }
+          [ -n "$VERCEL_ORG_ID" ] || { echo "::error::VERCEL_ORG_ID is missing from Doppler"; exit 1; }
+          echo "VERCEL_SCOPE=$VERCEL_ORG_ID" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/vercel"
           printf '{"cachedTeamIds":{"%s":"%s"},"cachedTeamSlugs":{"%s":{"slug":"%s","savedAt":%s}}}' \
-            "$VERCEL_SCOPE" "$VERCEL_SCOPE_ID" "$VERCEL_SCOPE_ID" "$VERCEL_SCOPE" "$(date +%s000)" > "$RUNNER_TEMP/vercel/config.json"
+            "$VERCEL_ORG_ID" "$VERCEL_ORG_ID" "$VERCEL_ORG_ID" "$VERCEL_ORG_ID" "$(date +%s000)" > "$RUNNER_TEMP/vercel/config.json"
         env:
           VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
       - name: Pull project settings and variables
