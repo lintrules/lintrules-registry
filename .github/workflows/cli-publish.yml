@@ -44,6 +44,8 @@ jobs:
           echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
       - name: Publish the checked tarball
         if: steps.version.outputs.skip != 'true'
-        run: npm publish "${{ steps.pack.outputs.tarball }}" --provenance --access public
+        run: |
+          echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$RUNNER_TEMP/.npmrc"
+          npm publish "${{ steps.pack.outputs.tarball }}" --provenance --access public --userconfig "$RUNNER_TEMP/.npmrc"
         env:
           NODE_AUTH_TOKEN: ${{ steps.setup.outputs.npm-token }}
