@@ -81,6 +81,9 @@
       "@prisma/client",
       "@prisma/engines",
       "prisma"
-    ]
+    ],
+    "overrides": {
+      "@lintrules/validator": "link:../lintrules/packages/validator"
+    }
   }
 }

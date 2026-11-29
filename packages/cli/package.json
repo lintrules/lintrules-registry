@@ -1,9 +1,9 @@
 {
   "name": "lintrules",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Install and share lint rules for agentic engineering",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "bin": { "lintrules": "./dist/bin.js" },
   "files": ["dist"],
   "scripts": {
@@ -16,7 +16,7 @@
   "dependencies": {
     "@clack/prompts": "^1.8.1",
     "cac": "^6.7.14",
-    "@lintrules/validator": "link:../../../lintrules/packages/validator",
+    "@lintrules/validator": "^0.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -26,5 +26,11 @@
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=20" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lintrules/lintrules-registry.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://lintrules.sh"
 }

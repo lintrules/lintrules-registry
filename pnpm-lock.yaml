@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@lintrules/validator': link:../lintrules/packages/validator
+
 importers:
 
   .:
