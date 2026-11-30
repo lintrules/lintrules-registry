@@ -12,7 +12,8 @@ on:
       target:
         type: string
         required: true
-      url:
+      # The deploy URL with the Vercel team slug as @team@.
+      url-template:
         type: string
         required: true
       sha:
@@ -104,6 +105,8 @@ jobs:
             echo "::warning::VERCEL_AUTOMATION_BYPASS_SECRET is not in Doppler lintrules-ci/github; previews are protected, so verify:remote is skipped."
             exit 0
           fi
-          pnpm verify:remote --url "${{ inputs.url }}" --sha "${{ inputs.sha }}"
+          pnpm verify:remote --url "${URL_TEMPLATE//@team@/$VERCEL_TEAM_SLUG}" --sha "${{ inputs.sha }}"
         env:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ steps.setup.outputs.vercel-automation-bypass-secret }}
+          VERCEL_TEAM_SLUG: ${{ steps.setup.outputs.vercel-team-slug }}
+          URL_TEMPLATE: ${{ inputs.url-template }}
