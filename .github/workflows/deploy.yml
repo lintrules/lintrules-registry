@@ -29,7 +29,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm == 'production')
     runs-on: ubuntu-latest
     outputs:
-      url: ${{ steps.deploy.outputs.url }}
+      url-template: ${{ steps.deploy.outputs.url-template }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -93,11 +93,14 @@ jobs:
         run: |
           url=$(vercel deploy --prebuilt --environment=${{ steps.kind.outputs.environment }} --scope "$VERCEL_SCOPE" --global-config "$RUNNER_TEMP/vercel")
           echo "url=$url" >> "$GITHUB_OUTPUT"
+          # GitHub drops a job output that holds a masked value, so the team slug leaves as a placeholder.
+          echo "url-template=${url//$VERCEL_TEAM_SLUG/@team@}" >> "$GITHUB_OUTPUT"
           echo "${{ steps.kind.outputs.deploy }}: $url" >> "$GITHUB_STEP_SUMMARY"
         env:
           VERCEL_TOKEN: ${{ steps.setup.outputs.vercel-token }}
           VERCEL_ORG_ID: ${{ steps.setup.outputs.vercel-org-id }}
           VERCEL_PROJECT_ID: ${{ steps.setup.outputs.vercel-project-id }}
+          VERCEL_TEAM_SLUG: ${{ steps.setup.outputs.vercel-team-slug }}
       - name: Health check
         run: |
           if [ -z "$BYPASS" ] && [ "${{ steps.kind.outputs.environment }}" = preview ]; then
@@ -118,6 +121,6 @@ jobs:
     uses: ./.github/workflows/e2e.yml
     with:
       target: preview
-      url: ${{ needs.deploy.outputs.url }}
+      url-template: ${{ needs.deploy.outputs.url-template }}
       sha: ${{ github.event.pull_request.head.sha }}
     secrets: inherit

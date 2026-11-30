@@ -38,6 +38,9 @@ outputs:
   vercel-project-id:
     description: VERCEL_PROJECT_ID from Doppler
     value: ${{ steps.doppler.outputs.VERCEL_PROJECT_ID }}
+  vercel-team-slug:
+    description: VERCEL_TEAM_SLUG from Doppler; deploy URLs contain it, and Doppler masks it in logs
+    value: ${{ steps.doppler.outputs.VERCEL_TEAM_SLUG }}
   vercel-automation-bypass-secret:
     description: VERCEL_AUTOMATION_BYPASS_SECRET from Doppler, empty while previews are unprotected
     value: ${{ steps.doppler.outputs.VERCEL_AUTOMATION_BYPASS_SECRET }}
