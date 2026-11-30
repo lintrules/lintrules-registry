@@ -31,7 +31,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ own
         <div style={{ fontSize: 34, color: ogPalette["muted-foreground"], lineHeight: 1.3 }}>{summary}</div>
       </div>
       <div style={{ display: "flex", fontSize: 30, borderTop: `2px solid ${ogPalette.border}`, paddingTop: 24 }}>
-        {`npx lintrules add ${ref.owner}/${ref.repo}/${ref.rule}`}
+        {`npx @lintrules/cli add ${ref.owner}/${ref.repo}/${ref.rule}`}
       </div>
     </div>,
     size,

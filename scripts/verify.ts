@@ -133,7 +133,7 @@ const pipeline: readonly [string, () => Promise<{ ok: boolean; detail: string }>
     async () => {
       const registry = await pnpm(["test"], vitestCount, { RUN_DB: "1", RUN_SEARCH: "1" });
       if (!registry.ok) return registry;
-      const cli = await pnpm(["--filter", "lintrules", "test"], vitestCount);
+      const cli = await pnpm(["--filter", "@lintrules/cli", "test"], vitestCount);
       return { ok: cli.ok, detail: `registry with RUN_DB=1 RUN_SEARCH=1: ${registry.detail}; CLI: ${cli.detail}` };
     },
   ],
@@ -142,7 +142,7 @@ const pipeline: readonly [string, () => Promise<{ ok: boolean; detail: string }>
     async () => {
       const web = await pnpm(["build"]);
       if (!web.ok) return web;
-      return pnpm(["--filter", "lintrules", "build"], () => "next build and the CLI");
+      return pnpm(["--filter", "@lintrules/cli", "build"], () => "next build and the CLI");
     },
   ],
   ["Lint rule fixtures", () => pnpm(["lint-rules:test"], (output) => /ok: (\d+ of \d+ rules pass)/.exec(plain(output))?.[1] ?? "")],

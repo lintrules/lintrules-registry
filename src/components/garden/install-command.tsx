@@ -6,7 +6,7 @@ import { CopyButton } from "./copy-button";
 
 // "Plant it": the exact CLI command, or a prompt to hand an agent. Without JavaScript the command shows.
 export function InstallCommand({ id, verified }: { id: string; verified: boolean }) {
-  const command = `npx lintrules add ${id}`;
+  const command = `npx @lintrules/cli add ${id}`;
   const prompt = `Add the ${id} lint rule to this repo with \`${command}\`, then run the linter and fix what it reports.`;
   const modes = [
     { value: "command", label: "Command", text: command, shown: `$ ${command}` },

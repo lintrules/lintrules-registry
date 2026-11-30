@@ -11,7 +11,7 @@ import { Totals } from "./_components/totals";
 import { totalsQuery } from "./_components/totals.query";
 
 const SORTS = ["all", "trending", "new"] as const;
-const HERO_COMMAND = "npx lintrules add <owner>/<repo>";
+const HERO_COMMAND = "npx @lintrules/cli add <owner>/<repo>";
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 

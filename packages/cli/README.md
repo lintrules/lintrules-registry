@@ -1,11 +1,11 @@
-# lintrules
+# @lintrules/cli
 
 Install and share lint rules for agentic engineering, from [lintrules.sh](https://lintrules.sh).
 
 ```sh
-npx lintrules init
-npx lintrules search react
-npx lintrules add <rule>
+npx @lintrules/cli init
+npx @lintrules/cli search react
+npx @lintrules/cli add <rule>
 ```
 
 `init` creates `lint-rules/` and `lintrules.lock`. `add` plants a rule's files in `lint-rules/` and pins its version in the lock. `info` shows what a rule can touch before you plant it.
@@ -21,4 +21,4 @@ npx lintrules add <rule>
 | `info [ref]` | Show what a registry rule can touch before you plant it |
 | `test [...targets]` | Run rules' fixtures on every linter they list |
 
-Run any command with `--help` for its options. Set `LINTRULES_REGISTRY_URL` to use another registry.
+Install it globally with `npm i -g @lintrules/cli` to get a `lintrules` command. Run any command with `--help` for its options. Set `LINTRULES_REGISTRY_URL` to use another registry.
