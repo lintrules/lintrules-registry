@@ -1,6 +1,6 @@
 {
-  "name": "lintrules",
-  "version": "0.4.1",
+  "name": "@lintrules/cli",
+  "version": "0.5.0",
   "description": "Install and share lint rules for agentic engineering",
   "type": "module",
   "license": "MIT",

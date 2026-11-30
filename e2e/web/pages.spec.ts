@@ -24,7 +24,7 @@ test.describe("server HTML", () => {
     expect(res.status()).toBe(200);
     const html = await res.text();
     expect(html).toContain("Change env vars in tests only with vi.stubEnv");
-    expect(html).toContain("$ npx lintrules add lintrules/lintrules/prefer-stub-env");
+    expect(html).toContain("$ npx @lintrules/cli add lintrules/lintrules/prefer-stub-env");
     expect(html).toContain("Weeds it pulls");
     expect(html).toContain("invalid/assign.test.ts");
     expect(html).toContain("after autofix");
@@ -101,7 +101,7 @@ test.describe("hydrated", () => {
     await page.goto(RULE);
     await page.getByRole("tab", { name: "Prompt" }).click();
     const prompt = page.getByTestId("install-prompt");
-    await expect(prompt).toHaveText(/^Add the lintrules\/lintrules\/prefer-stub-env lint rule to this repo with `npx lintrules add/);
+    await expect(prompt).toHaveText(/^Add the lintrules\/lintrules\/prefer-stub-env lint rule to this repo with `npx @lintrules\/cli add/);
     await page.getByRole("button", { name: "Copy prompt" }).click();
     await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await prompt.textContent());
@@ -134,7 +134,7 @@ test.describe("without JavaScript", () => {
   test("the rule page shows all of its content", async ({ page }) => {
     await page.goto(RULE);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("prefer-stub-env");
-    await expect(page.getByTestId("install-command")).toHaveText("$ npx lintrules add lintrules/lintrules/prefer-stub-env");
+    await expect(page.getByTestId("install-command")).toHaveText("$ npx @lintrules/cli add lintrules/lintrules/prefer-stub-env");
     for (const name of ["Weeds it pulls", "Activity", "About", "Versions"]) await expect(page.getByRole("heading", { name })).toBeVisible();
     await expect(page.getByRole("img", { name: /Installs per day/ })).toBeVisible();
   });

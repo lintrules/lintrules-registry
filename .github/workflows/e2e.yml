@@ -65,7 +65,7 @@ jobs:
         with:
           doppler-identity: ${{ secrets.DOPPLER_IDENTITY }}
       - name: Build the registry and the CLI
-        run: pnpm build && pnpm --filter lintrules build
+        run: pnpm build && pnpm --filter @lintrules/cli build
       - name: Run every e2e test against a local registry
         run: pnpm test:e2e
         # Search gets a rules-test-<run id> namespace, deleted when the run ends; without a key it uses Postgres.
@@ -97,7 +97,7 @@ jobs:
         with:
           doppler-identity: ${{ secrets.DOPPLER_IDENTITY }}
       - name: Build the CLI
-        run: pnpm --filter lintrules build
+        run: pnpm --filter @lintrules/cli build
       - name: pnpm verify:remote against the preview
         run: |
           if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then

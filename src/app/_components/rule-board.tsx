@@ -13,7 +13,7 @@ const emptyText = ({ q, sort }: Props) =>
     ? "No rules match. Nothing to weed here yet."
     : sort === "trending"
       ? "Nothing was planted this week yet."
-      : "The garden is empty. Plant the first rule with npx lintrules add <owner>/<repo>.";
+      : "The garden is empty. Plant the first rule with npx @lintrules/cli add <owner>/<repo>.";
 
 // The leaderboard for the words and tab in the URL. While new words load, the last board stays.
 export function RuleBoard(props: Props) {

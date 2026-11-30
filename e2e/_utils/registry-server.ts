@@ -56,7 +56,7 @@ const startNext = async (env: NodeJS.ProcessEnv) => {
 // first test to add a rule plants it, as a user would.
 export default async function setup(project: TestProject) {
   if (!existsSync(join(ROOT, ".next", "BUILD_ID"))) throw new Error("build the registry first: pnpm build");
-  if (!existsSync(CLI_BIN)) throw new Error("build the CLI first: pnpm --filter lintrules build");
+  if (!existsSync(CLI_BIN)) throw new Error("build the CLI first: pnpm --filter @lintrules/cli build");
   const database = scratchDatabase("lintrules_e2e");
   const blobDir = mkdtempSync(join(tmpdir(), "lintrules-e2e-blobs-"));
   const repoRoot = mkdtempSync(join(tmpdir(), "lintrules-e2e-repos-"));

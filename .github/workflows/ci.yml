@@ -35,7 +35,7 @@ jobs:
         with:
           doppler-identity: ${{ secrets.DOPPLER_IDENTITY }}
       - name: Build the CLI
-        run: pnpm --filter lintrules build
+        run: pnpm --filter @lintrules/cli build
       - run: pnpm ${{ matrix.task }}
         if: matrix.task != 'test'
       - name: Migrate the database and check it matches schema.prisma
@@ -43,7 +43,7 @@ jobs:
         run: pnpm db:migrate && pnpm db:migrate:check
       - name: Unit, database and contract tests
         if: matrix.task == 'test'
-        run: RUN_DB=1 RUN_SEARCH=1 pnpm test && pnpm --filter lintrules test && pnpm lint-rules:test
+        run: RUN_DB=1 RUN_SEARCH=1 pnpm test && pnpm --filter @lintrules/cli test && pnpm lint-rules:test
         # Without these the Turbopuffer tests skip and say why; the Postgres fallback tests still run.
         env:
           TURBOPUFFER_API_KEY: ${{ steps.setup.outputs.turbopuffer-api-key }}
